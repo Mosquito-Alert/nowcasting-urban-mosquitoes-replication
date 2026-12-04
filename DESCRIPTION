@@ -1,0 +1,57 @@
+Package: nowcastingUrbanMosquitoes
+Title: Nowcasting Urban Vector Mosquitoes
+Version: 0.0.0.9000
+Description: Project code for data preparation, modeling, prediction, and reporting for
+    "Nowcasting Urban Vector Mosquitoes for Public Health Decision-Making".
+License: GPL-3
+Encoding: UTF-8
+Depends: R (>= 4.4.0)
+Imports:
+    BayesPostEst,
+    brms,
+    cmdstanr,
+    cowplot,
+    data.table,
+    devtools,
+    DiagrammeR,
+    DiagrammeRsvg,
+    dplyr,
+    forcats,
+    ggbump,
+    ggplot2,
+    ggthemes,
+    htmlwidgets,
+    httr,
+    janitor,
+    jsonlite,
+    kableExtra,
+    keyring,
+    knitr,
+    leaflet,
+    lemon,
+    loo,
+    lubridate,
+    magick,
+    mosquitoR,
+    plotly,
+    purrr,
+    raster,
+    rasterVis,
+    RcppRoll,
+    readr,
+    renv,
+    rmarkdown,
+    rstan,
+    rstanarm,
+    rsvg,
+    sf,
+    summarytools,
+    suncalc,
+    tarchetypes,
+    targets,
+    tibble,
+    tidybayes,
+    tidyr,
+    tidyverse,
+    tmap,
+    viridis

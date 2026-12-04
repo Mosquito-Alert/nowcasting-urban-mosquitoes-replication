@@ -1,0 +1,43 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the article and this repository."
+title: 'Replication code for "Nowcasting Urban Vector Mosquitoes for Public Health Decision-making"'
+type: software
+version: 1.0.0
+doi: 10.5281/zenodo.24609858
+license: GPL-3.0-only
+repository-code: "https://github.com/Mosquito-Alert/nowcasting-urban-mosquitoes-replication"
+authors:
+  - family-names: Palmer
+    given-names: John R.B.
+    orcid: "https://orcid.org/0000-0002-2648-7860"
+    affiliation: "Department of Politics and Social Sciences, Universitat Pompeu Fabra, Barcelona, Spain"
+keywords:
+  - Aedes albopictus
+  - nowcasting
+  - vector surveillance
+  - citizen science
+  - Mosquito Alert
+  - Bayesian hierarchical models
+preferred-citation:
+  type: article
+  title: "Nowcasting Urban Vector Mosquitoes for Public Health Decision-making"
+  status: submitted
+  year: 2026
+  authors:
+    - family-names: Palmer
+      given-names: John R.B.
+      orcid: "https://orcid.org/0000-0002-2648-7860"
+    - family-names: Eritja
+      given-names: Roger
+    - family-names: Sanpera-Calbet
+      given-names: Isis
+    - family-names: Montalvo
+      given-names: Tomas
+    - family-names: Encarnação
+      given-names: João
+    - family-names: Michaelakis
+      given-names: Antonios
+    - family-names: Molina
+      given-names: Israel
+    - family-names: Bartumeus
+      given-names: Frederic

@@ -1,0 +1,26 @@
+# Open-data release of the smart-trap hours (R/open_data_release_functions.R): device locations are not released,
+# so a device label that carries a note in parentheses (a place) is made neutral, and nothing else may change.
+library(data.table)
+
+test_that("a label with a note in parentheses becomes the device's label followed by b; the others stay", {
+  ids <- c("ASPB 6", "ASPB 6 (Somewhere 4x4)", "ASPB 7  (Elsewhere 4x4)", "ASPB-027", "ASPB 6 (Somewhere 4x4)", "ASPB 1")
+  expect_identical(st_open_device_labels(ids), c("ASPB 6", "ASPB 6b", "ASPB 7b", "ASPB-027", "ASPB 6b", "ASPB 1"))
+  expect_identical(st_open_device_labels(factor(ids)), st_open_device_labels(ids))
+  expect_error(st_open_device_labels(c("ASPB 6b", "ASPB 6 (Somewhere)")), "coincide")
+  expect_error(st_open_device_labels(c("ASPB 1", "Depot north")), "unexpected device label")
+  expect_error(st_open_device_labels(c("ASPB 1", "ASPB 3 at the park")), "unexpected device label")
+})
+
+test_that("the released tables carry the neutral labels and the same counts", {
+  h <- data.table(trap_ID = rep(c("ASPB 1", "ASPB 6 (Somewhere 4x4)"), each = 3L),
+                  date_hour_utc = as.POSIXct("2026-02-01 00:00:00", tz = "UTC") + 3600 * rep(0:2, 2L),
+                  aedes_female = c(0L, 2L, 1L, 4L, 0L, 3L), test_pulse = 1L, TigacellID = "2.175_41.375")
+  h[, `:=`(date_hour_local = lubridate::with_tz(date_hour_utc, "Europe/Madrid"), date_local = as.Date(lubridate::with_tz(date_hour_utc, "Europe/Madrid")))]
+  before <- copy(h)
+  out <- make_st_open_hourly(h, data.table(trap_ID = c("ASPB 1", "ASPB 6 (Somewhere 4x4)"), cadence = c(2L, 1L)))
+  expect_identical(h, before)                                                   # the input is not modified by reference
+  expect_setequal(out$hourly$device_id, c("ASPB 1", "ASPB 6b")); expect_setequal(out$devices$device_id, c("ASPB 1", "ASPB 6b"))
+  expect_identical(out$hourly[device_id == "ASPB 6b", aedes_female], c(4L, 0L, 3L))
+  expect_identical(out$devices[device_id == "ASPB 6b", n_aedes_female], 7L); expect_identical(out$devices[device_id == "ASPB 6b", pulses_per_hour], 1L)
+  expect_false(any(grepl("Somewhere", unlist(lapply(out, function(d) unlist(lapply(d, as.character)))))))
+})

@@ -1,0 +1,26 @@
+digraph {
+
+graph [layout = dot, rankdir = TB, nodesep = 0.45, ranksep = 0.55, pad = 0.2]
+node [shape = box, style = "rounded,filled", color = "#666666", fontname = "Helvetica", fontsize = 10]
+edge [color = "#555555", arrowsize = 0.8, penwidth = 1.1, fontname = "Helvetica", fontsize = 9]
+
+st_block [
+	fillcolor = "#E0E4F0",
+	label = "Smart Trap Model (ST; hourly negative binomial)\n\nInputs:\n- Smart-trap hourly female counts\n- Test pulses (decide which trap-hours count)\n- Same-hour temperature (smooth)\n- Daily-mean and preceding-30-day relative humidity\n- Same-hour wind speed\n- Zeitgeber hour: time of day relative to sunrise and sunset (cyclic smooth)\n- Week-of-year seasonal cycle (cyclic smooth)\n- Trap and trap-year random intercepts (left out of predictions)\n\nOutput passed forward:\nST temporal signal (citywide daily index)"
+]
+
+ma_block [
+	fillcolor = "#FFF2C9",
+	label = "Mosquito Alert Model (MA; Bernoulli, areal space-time)\n\nInputs:\n- Validated Mosquito Alert reports (presences)\n- Pseudoabsences placed by sampling effort\n- ST temporal signal (from ST model)\n- Distance to private green space\n- Land-cover class (random intercepts)\n- Spatial structure (BYM2 over 400 m grid)\n- Citywide year effect (left out of predictions)\n- Neighborhood-by-year interaction (Knorr-Held type IV)\n\nOutput passed forward:\nLocal Mosquito Alert probability (eta) per point and day, with its uncertainty"
+]
+
+bg_block [
+	fillcolor = "#F3E0EA",
+	label = "BG Trap Model (BG; zero-inflated negative binomial with measurement error)\n\nInputs:\n- BG trap female counts per collection\n- Trapping effort in days (quadratic term)\n- Local Mosquito Alert probability (eta) averaged over the deployment, with its uncertainty (from MA model)\n- ST temporal signal (zero-inflation part; from ST model)\n- Trap-year random intercept (left out of predictions)\n\nOutput:\nPredicted BG counts per trap-day (point-day surfaces, citywide and neighborhood series, maps)"
+]
+
+st_block -> ma_block [label = "ST -> MA handoff: temporal covariate"]
+ma_block -> bg_block [label = "MA -> BG handoff: eta + uncertainty"]
+st_block -> bg_block [label = "ST -> BG handoff: zero-inflation covariate", style = dashed]
+
+}

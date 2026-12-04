@@ -1,0 +1,8 @@
+drafts/
+_targets/
+report_cache/
+report_files/
+.Rproj.user/
+
+data/
+scratch/
