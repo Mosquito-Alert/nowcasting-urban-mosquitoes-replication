@@ -38,7 +38,7 @@ test_that("the night around a date uses the adjacent calendar days' sun times, n
 test_that("_targets.R pins the effort data to its version DOI, exposes the freeze switch, and raises the draw counts", {
   root <- proj_root(); skip_if(is.na(root), "no _targets.R above the test directory")
   txt <- readLines(file.path(root, "_targets.R"))
-  expect_true(any(grepl('trs_zenodo_doi <- "10.5281/zenodo.22453134"', txt, fixed = TRUE)))
+  expect_true(any(grepl('trs_zenodo_doi <- "10.5281/zenodo.24769323"', txt, fixed = TRUE)))
   expect_true(any(grepl("nowcast_freeze_inputs && file.exists(trs_daily_filename)", txt, fixed = TRUE)))
   expect_true(any(grepl("nowcast_freeze_inputs && file.exists(smart_trap_events_filename)", txt, fixed = TRUE)))
   expect_true(any(grepl('TARGETS_PRED_NDRAWS_CITYWIDE", unset = "250"', txt, fixed = TRUE)))

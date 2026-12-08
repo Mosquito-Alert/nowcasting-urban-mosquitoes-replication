@@ -34,7 +34,7 @@ make_row_ledger <- function(bg_raw_combined = NULL, bg_raw_weather = NULL, bg_wr
                             bg_model_data = NULL, bg_model = NULL,
                             malert_reports_api = NULL, mosquito_alert_data = NULL,
                             ma_model_frame = NULL, ma_model = NULL,
-                            smart_trap_events = NULL, sts_hourly = NULL, st_model_frame = NULL,
+                            smart_trap_events = NULL, st_excluded_devices = NULL, sts_hourly = NULL, st_model_frame = NULL,
                             st_model = NULL, era5_bcn_hourly = NULL) {
   out <- list()
   add <- function(x) out[[length(out) + 1L]] <<- x
@@ -98,6 +98,15 @@ make_row_ledger <- function(bg_raw_combined = NULL, bg_raw_weather = NULL, bg_wr
     d <- data.table::as.data.table(smart_trap_events); d[, .yr := .rl_year(if ("date" %in% names(d)) date else record_time)]
     s <- d[, .(rows = .N, units = data.table::uniqueN(client_name), signal = sum(classification %in% "Aedes female")), by = .yr][order(.yr)]
     add(.rl_block("Smart traps", 1L, "smart_trap_events (all classified signals)", s$.yr, s$rows, s$units, s$signal, note = "signal = female Aedes detections"))
+    # The devices left out by label before the hourly series is built (st_excluded_devices in R/parameters.R): the
+    # drop from step 1 to this step is exactly what the exclusion removed.
+    if (length(st_excluded_devices)) {
+      id <- if ("trap_ID" %in% names(d)) as.character(d$trap_ID) else infer_trap_id_from_client_name(d$client_name)
+      k <- d[!(id %in% st_excluded_devices)]
+      s <- k[, .(rows = .N, units = data.table::uniqueN(client_name), signal = sum(classification %in% "Aedes female")), by = .yr][order(.yr)]
+      add(.rl_block("Smart traps", 2L, "smart_trap_events after the device exclusion (by label)", s$.yr, s$rows, s$units, s$signal,
+                    note = paste("left out:", paste(st_excluded_devices, collapse = "; "))))
+    }
   }
   st_step <- function(d, k, step, note = "") {
     if (is.null(d)) return(invisible())
@@ -106,9 +115,9 @@ make_row_ledger <- function(bg_raw_combined = NULL, bg_raw_weather = NULL, bg_wr
                zero_share = mean(test_pulse == 0, na.rm = TRUE)), by = .yr][order(.yr)]
     add(.rl_block("Smart traps", k, step, s$.yr, s$rows, s$units, s$signal, s$zero_share, note))
   }
-  st_step(sts_hourly, 2L, "sts_hourly (trap-hours)", "zero_share here = share of trap-hours with no test pulse")
-  st_step(st_model_frame, 3L, "ST model frame (weather and zeitgeber joined)", "zero_share here = share of trap-hours with no test pulse")
-  if (!is.null(st_model)) st_step(st_model$fit$.args$data, 4L, "ST model (rows in the fit)", "after the pulse rule and complete cases")
+  st_step(sts_hourly, 3L, "sts_hourly (trap-hours)", "zero_share here = share of trap-hours with no test pulse")
+  st_step(st_model_frame, 4L, "ST model frame (weather and zeitgeber joined)", "zero_share here = share of trap-hours with no test pulse")
+  if (!is.null(st_model)) st_step(st_model$fit$.args$data, 5L, "ST model (rows in the fit)", "after the pulse rule and complete cases")
 
   ## ---- Weather ----------------------------------------------------------------
   if (!is.null(era5_bcn_hourly)) {

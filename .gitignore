@@ -3,6 +3,7 @@ _targets/
 data/*
 !data/barri_table.Rds
 !data/analysis_flow_simplified.gv
+!data/smart_trap_locations.csv
 notes/*
 !notes/README.md
 !notes/highpolys_letters.csv

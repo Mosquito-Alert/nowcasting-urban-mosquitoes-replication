@@ -21,6 +21,11 @@
 #' the latest cutoff's forecast instead, giving a projected end.
 #'
 #' @param fvbe the backtest object (list with `reference`, `forecasts`, `meta`).
+#' @param amp_frac,smooth_days,gap_days the season rule, passed to season_start_end_curve(): the threshold as a
+#'   fraction of the way from the year's floor to its peak, the length in days of the centred moving average, and
+#'   the longest gap in days that is merged into a run above the threshold.
+#' @param threshold the curve whose floor and peak set a forecast's threshold: "as_issued" (default) or
+#'   "observed", as described above.
 #' @param line which forecast line to score: "operational" (SEAS5 weather) or "perfect" (observed weather).
 #' @param current_year how the season in progress is read: "observed" (default) or "composite".
 #' The peak of a season is the day of the maximum of the same smoothed curve: `obs_peak` for
@@ -242,6 +247,10 @@ make_detections_vs_predictions_fig <- function(citywide_series, boundaries, sts_
 #' window before the last observed day, and it has an end only if the run above the threshold finished that long
 #' before it. The in-progress year joins `observed` once its start is observed (end NA), as in the backtest version.
 #' @param series data.frame with `date` and the value column (`bg_count_mean`).
+#' @param amp_frac,smooth_days,gap_days the season rule, passed to season_start_end_curve(): the threshold as a
+#'   fraction of the way from the year's floor to its peak, the length in days of the centred moving average, and
+#'   the longest gap in days that is merged into a run above the threshold.
+#' @param value name of the column of `series` that holds the curve.
 #' @return list(observed, current, settings): `observed` (year, obs_start, obs_end, floor, peak, threshold,
 #'   length_days), `current` (year, last_observed, start, start_observed, projected_end, projecting_cutoff = NA,
 #'   floor, peak, threshold) or NULL when every year is complete.

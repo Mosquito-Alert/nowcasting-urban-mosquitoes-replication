@@ -5,7 +5,12 @@
 #   Rscript scripts/make_st_open_data.R [version]
 suppressMessages({ library(targets); library(data.table) }); invisible(lapply(list.files("R", "[.]R$", full.names = TRUE), source))
 version <- if (length(commandArgs(trailingOnly = TRUE))) commandArgs(trailingOnly = TRUE)[1] else "1.0.0"
-x <- make_st_open_hourly(tar_read(sts_hourly), tar_read(st_cadence))
+# The table stops at the last hour of the weather record: the smart-trap model uses only the hours that have
+# weather, and the hourly table of the store can run a few days beyond it.
+last_hour <- max(as.POSIXct(tar_read(era5_bcn_hourly)$time_utc, tz = "UTC"))
+x <- make_st_open_hourly(tar_read(sts_hourly), tar_read(st_cadence), last_hour_utc = last_hour)
+last_local <- as.POSIXlt(last_hour, tz = "Europe/Madrid"); day_month <- function(t) sprintf("%d %s", t$mday, month.name[t$mon + 1L])
+last_utc <- as.POSIXlt(last_hour, tz = "UTC")
 f <- .frictionless_field
 schemas <- list(
   smart_trap_hourly = list(
@@ -24,6 +29,8 @@ readme <- c("# Smart-trap hourly detections, Barcelona (Vectrack devices, 2020-2
   "One row per device-hour: female Aedes detections and test pulses, the two variables the smart-trap model of",
   "the article uses; a device table gives each device's period of operation, pulse cadence and 0.025-degree cell.",
   "Hours with no detection and no pulse do not appear. Device coordinates are not released.",
+  sprintf("The table ends with the hour that starts at %s UTC on %s %d (%s on %s, local time):", format(last_utc, "%H:%M"), day_month(last_utc), last_utc$year + 1900L, format(last_local, "%H:%M"), day_month(last_local)),
+  "the last hour of the weather record that the article uses. The smart-trap model uses no later hour.",
   "A device label ending in `b` is the later series of the device of that number, which the source lists under a",
   "separate label and the article's model treats as a separate trap.",
   "", sprintf("Version %s. Built by `scripts/make_st_open_data.R` of the replication code (https://github.com/Mosquito-Alert/nowcasting-urban-mosquitoes-replication).", version),
@@ -35,4 +42,4 @@ write_frictionless_package(list(smart_trap_hourly = x$hourly, smart_trap_devices
   name = "smart-trap-hourly-barcelona", title = "Smart-trap hourly female Aedes detections and test pulses, Barcelona 2020-2026",
   description = "Hourly female Aedes detections and test pulses from the Vectrack smart-trap network in Barcelona, as used in the article 'Nowcasting Urban Vector Mosquitoes for Public Health Decision-making'.",
   version = version, readme = paste(readme, collapse = "\n"), provenance = list(generated_by = "scripts/make_st_open_data.R", code_repository = "https://github.com/Mosquito-Alert/nowcasting-urban-mosquitoes-replication"))
-cat(sprintf("wrote %s: %d device-hours, %d devices\n", dir, nrow(x$hourly), nrow(x$devices))); print(x$devices[, .(device_id, first_day, last_day, n_hours, pulses_per_hour)])
+cat(sprintf("wrote %s: %d device-hours, %d devices, to %s UTC\n", dir, nrow(x$hourly), nrow(x$devices), format(last_utc, "%Y-%m-%d %H:%M"))); print(x$devices[, .(device_id, first_day, last_day, n_hours, pulses_per_hour)])

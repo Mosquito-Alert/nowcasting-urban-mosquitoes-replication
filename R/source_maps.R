@@ -1,9 +1,10 @@
-#' Read the curated smart-trap location table (Senscape browser export).
+#' Read the curated smart-trap location table.
 #'
-#' A small, hand-maintained CSV of real trap coordinates. It is needed because the
-#' newer (2025+) smart traps report a placeholder position (the manufacturer's office)
-#' in their events, so their true locations cannot be derived from the event stream. Columns:
-#' name, description, lat, lon, created, source.
+#' A small, hand-maintained CSV of real trap coordinates (data/smart_trap_locations.csv).
+#' It is the only source of smart-trap positions: the positions sent with the events cannot
+#' be used, because the newer (2025+) devices send a placeholder position and the first five
+#' traps also sent a point that is not their site on some days. One row per device and
+#' deployment location (a trap that was moved has two rows). Columns: name, lat, lon.
 #' @param file Path to the CSV.
 #' @return Tibble with numeric lat/lon (invalid rows dropped).
 read_smart_trap_locations <- function(file) {
@@ -13,6 +14,43 @@ read_smart_trap_locations <- function(file) {
   loc$lon <- suppressWarnings(as.numeric(loc$lon))
   loc <- loc[is.finite(loc$lat) & is.finite(loc$lon) & loc$lat != 0 & loc$lon != 0, , drop = FALSE]
   tibble::as_tibble(loc)
+}
+
+#' The label that the names of one smart-trap device share.
+#'
+#' The same device appears under more than one name (a trap ID alone, and the same trap ID followed by a site name in
+#' parentheses, as on the operator's platform).
+#' The label is the name without a trailing parenthesis and with single spaces.
+smart_trap_label <- function(x) {
+  x <- gsub("[[:space:]]+", " ", trimws(as.character(x)))
+  trimws(sub(" ?\\(.*$", "", x))
+}
+
+#' Positions of the smart traps, from the curated location table alone.
+#'
+#' @param smart_trap_locations Table read by read_smart_trap_locations() (name, lat, lon).
+#' @param trap_ids Optional trap IDs as they appear in the model data; when given, only the
+#'   rows of those traps are returned (matched by smart_trap_label()), and a warning names
+#'   any trap ID that has no row.
+#' @return data.frame with lng and lat, one row per row of the table kept.
+smart_trap_site_positions <- function(smart_trap_locations, trap_ids = NULL) {
+  empty <- data.frame(lng = numeric(0), lat = numeric(0))
+  if (is.null(smart_trap_locations) || !nrow(smart_trap_locations) ||
+      !all(c("name", "lat", "lon") %in% names(smart_trap_locations))) return(empty)
+  loc <- as.data.frame(smart_trap_locations)
+  loc$lat <- suppressWarnings(as.numeric(loc$lat))
+  loc$lon <- suppressWarnings(as.numeric(loc$lon))
+  loc <- loc[is.finite(loc$lat) & is.finite(loc$lon) & loc$lat != 0 & loc$lon != 0, , drop = FALSE]
+  if (!is.null(trap_ids)) {
+    want <- unique(smart_trap_label(trap_ids))
+    missing <- setdiff(want, smart_trap_label(loc$name))
+    if (length(missing)) {
+      warning("smart_trap_site_positions(): no position in the location table for ",
+              paste(missing, collapse = ", "), call. = FALSE)
+    }
+    loc <- loc[smart_trap_label(loc$name) %in% want, , drop = FALSE]
+  }
+  data.frame(lng = loc$lon, lat = loc$lat)
 }
 
 render_bcn_map_all_sources_used_in_models <- function(
@@ -126,51 +164,15 @@ render_bcn_map_all_sources_used_in_models <- function(
   }
 
   # --- Smart trap sites used in ST model.
-  # The locations of the first five traps come from the event stream (real, GPS-jittered ->
-  # modal point per trap). Newer traps (2025+) report a placeholder position, so
-  # their true locations come from the curated smart_trap_locations table
-  # (Senscape browser export). The two are combined and de-duplicated.
-  # When model_trap_ids is supplied, only traps present in the fitted ST model
-  # are shown; events-based coordinates are filtered to that set, and
-  # smart_trap_locations rows are kept only when their name exactly matches a
-  # model trap ID or starts with one followed by a space (a trap ID and a site label).
-  st_xy <- NULL
-  if (!is.null(smart_trap_events) && nrow(smart_trap_events)) {
-    st <- smart_trap_events
-    if (all(c("trap_ID", "lat", "lng") %in% names(st))) {
-      trap_filter <- if (!is.null(model_trap_ids)) model_trap_ids else unique(as.character(st$trap_ID))
-      st <- st[st$trap_ID %in% trap_filter, c("trap_ID", "lat", "lng"), drop = FALSE]
-      st$lat <- suppressWarnings(as.numeric(st$lat))
-      st$lng <- suppressWarnings(as.numeric(st$lng))
-      st <- st[!is.na(st$lng) & st$lng != 0 & !is.na(st$lat) & st$lat != 0, , drop = FALSE]
-      if (nrow(st)) {
-        st_sites <- st |>
-          dplyr::group_by(.data$trap_ID, .data$lng, .data$lat) |>
-          dplyr::summarise(n = dplyr::n(), .groups = "drop") |>
-          dplyr::group_by(.data$trap_ID) |>
-          dplyr::slice_max(.data$n, n = 1, with_ties = FALSE) |>
-          dplyr::ungroup()
-        st_xy <- data.frame(lng = st_sites$lng, lat = st_sites$lat)
-      }
-    }
-  }
-  if (!is.null(smart_trap_locations) && nrow(smart_trap_locations) &&
-      all(c("lat", "lon") %in% names(smart_trap_locations))) {
-    loc <- smart_trap_locations
-    if (!is.null(model_trap_ids) && "name" %in% names(loc)) {
-      keep <- vapply(loc$name, function(nm) {
-        any(nm == model_trap_ids) ||
-          any(startsWith(nm, paste0(model_trap_ids, " ")))
-      }, logical(1))
-      loc <- loc[keep, , drop = FALSE]
-    }
-    loc$lat <- suppressWarnings(as.numeric(loc$lat))
-    loc$lon <- suppressWarnings(as.numeric(loc$lon))
-    loc <- loc[is.finite(loc$lat) & is.finite(loc$lon) & loc$lat != 0 & loc$lon != 0, , drop = FALSE]
-    if (nrow(loc)) st_xy <- rbind(st_xy, data.frame(lng = loc$lon, lat = loc$lat))
-  }
+  # Positions come from the curated smart_trap_locations table alone (see
+  # read_smart_trap_locations()); smart_trap_events is not read here, because the
+  # positions sent with the events are placeholders for the newer (2025+) devices.
+  # When model_trap_ids is supplied, only traps present in the fitted ST model are
+  # shown: a row of the table belongs to a trap ID when the two share a label
+  # (smart_trap_label(): a trap ID with or without a site name in parentheses).
   st_sites_sf <- NULL
-  if (!is.null(st_xy) && nrow(st_xy)) {
+  st_xy <- smart_trap_site_positions(smart_trap_locations, model_trap_ids)
+  if (nrow(st_xy)) {
     st_xy <- st_xy[!duplicated(round(st_xy[, c("lng", "lat")], 5)), , drop = FALSE]
     st_sites_sf <- sf::st_as_sf(st_xy, coords = c("lng", "lat"), crs = 4326, remove = FALSE)
     st_sites_sf <- sf::st_transform(st_sites_sf, map_crs)

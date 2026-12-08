@@ -30,7 +30,7 @@
 # presence model in it.
 #
 # Caveats, which the output prints: the traps are a small number of fixed sites, not the city; 2020 has
-# no spring (the network started on 16 July 2020) and 2021's network is four traps; and the smart-trap
+# no spring (the network started on 16 July 2020) and 2021's network is the smallest; and the smart-trap
 # data train the smart-trap model, so the "modelled" column is a consistency check, while only the
 # forecast column is a genuine out-of-sample test.
 #
@@ -131,8 +131,8 @@ writeLines(c(sprintf("# Season onset and end in the raw smart-trap catches (thre
   "## Forecast onset against the traps' own onset, by initialisation month", "", tab(summ), "",
   "Only initialisations ISSUED BEFORE the event whose horizon reaches it are scored. The per-year, per-init dates are in",
   "`notes/season_onset_raw_traps_forecasts.csv`.", "",
-  "Caveats: 4 to 17 fixed trap sites, not the city; 2020 has no spring (network from 16 July 2020) and 2021's",
-  "network is four traps; the smart-trap data train the smart-trap model, so the modelled column is a",
+  sprintf("Caveats: %d to %d fixed trap sites, not the city; 2020 has no spring (network from 16 July 2020) and 2021's", min(per_year$trap_sites), max(per_year$trap_sites)),
+  sprintf("network is %d traps; the smart-trap data train the smart-trap model, so the modelled column is a", per_year[year == 2021, trap_sites][1]),
   "consistency check and only the forecast column is out of sample."),
   "notes/season_onset_raw_traps.md")
 cat("\n"); print(py); cat("\nforecast onset vs the traps' onset:\n"); print(summ)

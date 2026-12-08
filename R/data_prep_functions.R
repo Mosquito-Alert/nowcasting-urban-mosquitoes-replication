@@ -465,7 +465,8 @@ download_senscape_smart_trap_events <- function(
 make_sts_hourly_from_events <- function(
   smart_trap_events,
   tz_local = "Europe/Madrid",
-  end_date = NULL
+  end_date = NULL,
+  exclude_trap_ids = NULL   # device labels (exact trap_ID) to leave out; see st_excluded_devices in R/parameters.R
 ) {
   if (is.null(smart_trap_events) || !nrow(smart_trap_events)) {
     return(tibble::tibble())
@@ -474,6 +475,16 @@ make_sts_hourly_from_events <- function(
   x <- smart_trap_events
   if (!"trap_ID" %in% names(x) && "client_name" %in% names(x)) {
     x <- x %>% dplyr::mutate(trap_ID = infer_trap_id_from_client_name(.data$client_name))
+  }
+  # Devices left out by label, before the hours are counted. A label that is not in the events is reported with a
+  # warning, so that a renamed device does not come back in unnoticed.
+  if (length(exclude_trap_ids)) {
+    absent <- setdiff(exclude_trap_ids, unique(as.character(x$trap_ID)))
+    if (length(absent)) {
+      warning("make_sts_hourly_from_events(): excluded device label(s) not in the events: ",
+              paste(absent, collapse = "; "), call. = FALSE)
+    }
+    x <- x[!(as.character(x$trap_ID) %in% exclude_trap_ids), , drop = FALSE]
   }
 
   x %>%

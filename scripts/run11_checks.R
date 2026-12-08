@@ -96,7 +96,7 @@ spread <- ys[, .(logit_spread = b * (quantile(SE_year, .9) - quantile(SE_year, .
 add("4 effort weight", is.finite(b) && all(spread$logit_spread > 1), sprintf("ASDM coef SE_expected = %.4f x (q90 - q10 of the cell-year annual effort sums, %s) = logit spread by year %s (> 1 required)", b, trs_nm, paste(sprintf("%d:%.2f", spread$year, spread$logit_spread), collapse = " ")))
 
 ## 5 ERA5-Land: the assembled hourly record (scripts/verify_era5_hours.py) and the end of the observed grid
-v <- system2(".venv/bin/python", c("scripts/verify_era5_hours.py", "2017-12-01", "2026-09-05"), stdout = TRUE, stderr = TRUE); vok <- is.null(attr(v, "status")) || attr(v, "status") == 0
+v <- system2(".venv/bin/python", c("scripts/verify_era5_hours.py", "2017-12-01", "2026-11-28"), stdout = TRUE, stderr = TRUE); vok <- is.null(attr(v, "status")) || attr(v, "status") == 0
 era5 <- as.data.table(tar_read(era5_bcn_hourly)); tcol <- grep("time", names(era5), value = TRUE)[1]; last_era5 <- max(as.POSIXct(era5[[tcol]], tz = "UTC"))
 g <- as.data.table(tar_read(sts_hourly_citywide_hourly_pred_grid_2018_2025)); gcol <- intersect(c("date_hour_utc", "date_hour_local"), names(g))[1]; last_grid <- max(as.POSIXct(g[[gcol]], tz = if (gcol == "date_hour_utc") "UTC" else "Europe/Madrid"))
 add("5 ERA5", vok && last_grid <= last_era5 + 3600, sprintf("verifier %s (%s); last ERA5 hour %s, observed grid ends %s", if (vok) "clean" else "FAILED", head(v, 1), format(last_era5), format(last_grid)))

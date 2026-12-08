@@ -27,11 +27,15 @@ st_open_device_labels <- function(ids) {
 #' Smart-trap hourly table for release: one row per device-hour, the columns the models use.
 #' @param sts_hourly target `sts_hourly`.
 #' @param st_cadence target `st_cadence` (device pulse cadence).
+#' @param last_hour_utc last hour to release (POSIXct), or NULL to release every hour. The script passes the
+#'   last hour of the weather record: the smart-trap model uses only the hours that have weather, and the
+#'   hourly table can run a few days beyond it.
 #' @return list(hourly = data.table, devices = data.table).
-make_st_open_hourly <- function(sts_hourly, st_cadence) {
+make_st_open_hourly <- function(sts_hourly, st_cadence, last_hour_utc = NULL) {
   h <- data.table::copy(data.table::as.data.table(sts_hourly))
   need <- c("trap_ID", "date_hour_utc", "date_hour_local", "aedes_female", "test_pulse", "TigacellID")
   miss <- setdiff(need, names(h)); if (length(miss)) stop("make_st_open_hourly(): missing columns: ", paste(miss, collapse = ", "))
+  if (!is.null(last_hour_utc)) h <- h[date_hour_utc <= as.POSIXct(last_hour_utc, tz = "UTC")]
   h[, trap_ID := st_open_device_labels(trap_ID)]
   hourly <- h[, .(device_id = as.character(trap_ID),
                   hour_utc = format(lubridate::with_tz(date_hour_utc, "UTC"), "%Y-%m-%dT%H:00:00Z"),

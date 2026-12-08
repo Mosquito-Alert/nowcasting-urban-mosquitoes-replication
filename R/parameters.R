@@ -41,11 +41,22 @@ make_end_date = function() {
   }
   # Namespaced: this function is called at _targets.R global scope (dates_table,
   # citywide_ts_years), where lubridate is not yet attached.
-  lubridate::as_date("2026-09-05") # ASOF freeze date -- bump to refresh
+  lubridate::as_date("2026-11-28") # ASOF freeze date -- bump to refresh
 }
 
 #' Path to article plots directory
-path_to_article_plots = "~/research/nowcasting-mosquitoes-article/images/"
+#' The folder the figures are written to, by the figure targets and by the figure scripts. The default is the
+#' authors' folder; the environment variable NOWCAST_ARTICLE_PLOTS names another one. The value enters every
+#' target that writes a figure, so set the variable for every targets command: with another value those targets,
+#' and none of the models, read as outdated.
+path_to_article_plots = Sys.getenv("NOWCAST_ARTICLE_PLOTS", unset = "~/research/nowcasting-mosquitoes-article/images/")
 
-#' Path to web figures directory
-path_to_web_figs = "~/research/barcelona-nowcasting-web-figures/"
+#' Path to web figures directory (NOWCAST_WEB_FIGS names another folder, in the same way)
+path_to_web_figs = Sys.getenv("NOWCAST_WEB_FIGS", unset = "~/research/barcelona-nowcasting-web-figures/")
+
+#' Smart-trap devices left out of the hourly series, by their labels (exact match on trap_ID).
+#' Four demonstration devices, as their labels say. They carry the tag by which the agency's devices are selected,
+#' operated for about two weeks from late September 2026 (92 trap-hours that the model would have used, with 6 female
+#' Aedes detections), report no position of their own, and are not in data/smart_trap_locations.csv.
+#' make_sts_hourly_from_events() drops them, and the row ledger lists what was dropped.
+st_excluded_devices <- c("AA-243 (DemoMOBVEC)", "AA-244 (DemoMOBVEC)", "AA-246 (DemoMOBVEC)", "AA-289 (DemoMOBVECwifi)")

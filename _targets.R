@@ -154,7 +154,7 @@ citywide_ts_years <- 2018:lubridate::year(make_end_date())
 
 # --- Sampling effort: the Zenodo source ---------------------------------------
 # Mosquito Alert's daily sampling effort is read from its open dataset on Zenodo (target trs_daily_file).
-trs_zenodo_doi <- "10.5281/zenodo.22453134"   # the DOI of one version (v2026.09.06), so that the input cannot change under the analysis: the concept DOI, 10.5281/zenodo.22112557, resolves to the newest release
+trs_zenodo_doi <- "10.5281/zenodo.24769323"   # the DOI of one version (v2026.12.03), so that the input cannot change under the analysis: the concept DOI, 10.5281/zenodo.22112557, resolves to the newest release
 # Frozen inputs: when the environment variable NOWCAST_FREEZE_INPUTS is set to anything but an empty string, the
 # three download targets (trs_daily_file, malert_reports_zenodo_file, smart_trap_events_file) return the file
 # already on disk instead of contacting Zenodo or the smart-trap operator's platform, and the two refresh_*
@@ -1179,7 +1179,7 @@ list(
   # The command names data_freshness so that the check of input dates runs first.
   tar_target(
     name = sts_hourly,
-    command = { data_freshness; make_sts_hourly_from_events(smart_trap_events) }
+    command = { data_freshness; make_sts_hourly_from_events(smart_trap_events, exclude_trap_ids = st_excluded_devices) }   # the devices of st_excluded_devices (R/parameters.R) are left out by their labels
   ),
 
   ### sts_hourly_citywide and the three targets after it: the devices ASPB 1 to 5 summed into one series ####
@@ -2574,7 +2574,8 @@ tar_target(
   tar_target(
     name = risk_zone_comparison_2024,
     command = make_risk_zone_comparison_blue_yellow(bg_year_preds_xy, aspb_zones,
-      path_to_article_plots, this_year = 2024, zone_year = 2025),
+      path_to_article_plots, this_year = 2024, zone_year = 2025,
+      legend_inside = c(0.87, 0.16), width = 6, height = 6),
     format = "file"
   ),
   ### risk_zone_comparison_all_years: the same for every year of zones, one panel each (a supplementary figure) ####
@@ -2794,7 +2795,7 @@ tar_target(
     bg_model_data = bg_model_data, bg_model = BG_MODEL_MAIN,
     malert_reports_api = malert_reports_api, mosquito_alert_data = mosquito_alert_data,
     ma_model_frame = D_mod_df_M10_sts_hourly_predictive_full, ma_model = MA_MODEL_INLA,
-    smart_trap_events = smart_trap_events, sts_hourly = sts_hourly,
+    smart_trap_events = smart_trap_events, st_excluded_devices = st_excluded_devices, sts_hourly = sts_hourly,
     st_model_frame = sts_hourly_era5_model_data_zt24, st_model = ST_MODEL_MAIN,
     era5_bcn_hourly = era5_bcn_hourly)
 ),

@@ -25,6 +25,9 @@
 
 #' Timing and magnitude errors of the backtest's forecasts, with the benchmark of earlier seasons.
 #' @param fvbe the backtest object (list with `reference`, `forecasts`, `meta`).
+#' @param amp_frac,smooth_days,gap_days the season rule, passed to season_boundaries_count(): the threshold as a
+#'   fraction of the way from the year's floor to its peak, the length in days of the centred moving average, and
+#'   the longest gap in days that is merged into a run above the threshold.
 #' @param until last day of the magnitude window, "mm-dd" (the end of the stored trajectories).
 #' @param horizon_days days covered by the weather forecast behind each cutoff (see season_boundaries_count()).
 #' @param years forecast years to score (NULL: every year with forecasts).
@@ -97,6 +100,9 @@ backtest_forecast_errors <- function(fvbe, amp_frac = 0.10, smooth_days = 28L, g
 #' seasons. Points are seasons; lines join the geometric-mean ratio (A) or the mean signed error (B-D) where at
 #' least `min_n` seasons are scored.
 #' @param err backtest_forecast_errors() output.
+#' @param path_to_article_plots folder the figure is written to (the file name is pasted onto it).
+#' @param file name of the PNG file.
+#' @param min_n least number of seasons scored at a cutoff for the line to pass through it.
 #' @return Path to the saved PNG.
 make_forecast_error_fig <- function(err, path_to_article_plots, file = "forecast_errors_by_cutoff.png", min_n = 3L) {
   lab <- c(operational = "Forecast (seasonal forecast weather)", perfect = "Same models, weather that occurred",

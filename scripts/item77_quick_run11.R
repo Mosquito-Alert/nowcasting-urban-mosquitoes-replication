@@ -14,12 +14,12 @@
 #   (e) the count model without zero inflation (target bg_eta_cmp_nozi, one of the models in the comparison of
 #       count models): the December-March mean, predicted over observed, in-sample (trap-year intercepts
 #       included) and at the population level;
-#   (i) the supplementary figure of the yearly cell intercepts (grid_ri_boxplots, from MA_MODEL_GRID_RI): the
+#   (i) the alternative with an intercept for each cell and year (grid_ri_boxplots, from MA_MODEL_GRID_RI): the
 #       cell-years whose 90% interval lies entirely below or above zero.
 #
-# Needs: the pipeline's store (_targets) and, for parts (c), (d) and (i), the store of the authors' earlier run
-# (_targets_run10), which is not part of the repository. The script stops with an error at the first target
-# it cannot read. It only reads: nothing is built and nothing is refit.
+# Needs: the pipeline's store (_targets). Parts (c), (d) and (i) also print the values of the authors' earlier
+# run when its store is present in a folder _targets_run10, which is not part of the repository; without that
+# folder they print the present run alone. It only reads: nothing is built and nothing is refit.
 #
 # Run from the project root:
 #   Rscript scripts/item77_quick_run11.R
@@ -27,10 +27,12 @@
 # Writes notes/item77_quick_run11.md and notes/item77_quick_run11.csv, and prints the first.
 suppressMessages({library(targets); library(data.table); library(brms)})
 S11 <- "_targets"; S10 <- "_targets_run10"
+runs <- if (dir.exists(S10)) list(c("11", S11), c("10", S10)) else list(c("11", S11))
 rows <- list(); add <- function(item, quantity, run, value) rows[[length(rows) + 1L]] <<- data.table(item = item, quantity = quantity, run = run, value = as.character(value))
-md <- c("# Item 77 (c), (d), (e), (i): run 11 beside run 10", "",
-        sprintf("Generated %s by `scripts/item77_quick_run11.R` at %s; stores `%s` (run 11) and `%s` (run 10), read only.", format(Sys.time(), "%F %T"),
-                system("git log --oneline -1 | cut -c1-60", intern = TRUE), S11, S10), "")
+md <- c(if (length(runs) > 1L) "# Item 77 (c), (d), (e), (i): run 11 beside run 10" else "# Item 77 (c), (d), (e), (i): run 11", "",
+        sprintf("Generated %s by `scripts/item77_quick_run11.R` at %s; %s, read only.", format(Sys.time(), "%F %T"),
+                system("git log --oneline -1 | cut -c1-60", intern = TRUE),
+                if (length(runs) > 1L) sprintf("stores `%s` (run 11) and `%s` (run 10)", S11, S10) else sprintf("store `%s` (run 11); no store `%s` here, so run 10 is not printed beside it", S11, S10)), "")
 
 ## (c) temperature response of the smart-trap model -----------------------------------------------------------------
 # The curve is the posterior mean of temp_grp at its nodes. Within 10% of the peak on the count scale means
@@ -50,7 +52,7 @@ st_peak <- function(store) {
 md <- c(md, "## (c) Smart-trap model, temperature response (temp_grp, RW2 on hourly 2 m temperature)", "",
         "| run | peak (deg C) | within 10% of the peak (deg C) | nodes (range) | training hours q01 / q05 / q95 / q99 | peak over lowest point of the curve |",
         "|---|---|---|---|---|---|")
-for (r in list(c("11", S11), c("10", S10))) {
+for (r in runs) {
   p <- st_peak(r[2]); f1 <- function(v) if (is.na(v)) "beyond the last node" else sprintf("%.1f", v)
   md <- c(md, sprintf("| %s | %.1f | %s to %s | %d (%.1f to %.1f) | %s | %.1fx |", r[1], p$peak, f1(p$lo), f1(p$hi), p$nodes, p$node_min, p$node_max,
                       paste(sprintf("%.1f", p$q), collapse = " / "), p$ratio_peak_to_min))
@@ -75,7 +77,7 @@ clamp_top <- function(store) rbindlist(lapply(2018:2025, function(y) {
 }))
 md <- c(md, "## (d) Where the cap binds: top 1% of hexagons", "",
         "NOT IN THE STORE AS ASKED: the store holds the clamp share per lattice point for the whole year (the share of posterior draws above the cap, averaged over the year's days; `bg_year_preds_y*`) and per date over all lattice points (their `clamp_by_date` attribute), not per hexagon for June to October. The June-October shares asked for were therefore recomputed outside the store for run 11: notes/clamp_top1pct_junoct_run11.md (scripts/clamp_top1pct_junoct_run11.R). What the stores hold, for reference and for run 10: the top 1% of the 878 lattice hexagons by whole-year mean, their whole-year share of point-day draws above the cap, the citywide shares, and the share of the city's above-cap point-day draws that fall in June to October.", "")
-for (r in list(c("11", S11), c("10", S10))) {
+for (r in runs) {
   ct <- clamp_top(r[2])
   md <- c(md, sprintf("Run %s:", r[1]), "", "| year | hexagons (top 1%) | top: mean per trap-day | top: share above cap, whole year | top: either side, whole year | city: above cap, whole year | city: above cap, Jun-Oct | city: share of above-cap draws in Jun-Oct |",
           "|---|---|---|---|---|---|---|---|",
@@ -111,11 +113,13 @@ rm(fz, pp, ep_in, ep_pop); invisible(gc())
 ## (i) yearly cell intercepts with a 90% interval entirely on one side of zero ----------------------------------------
 gri <- function(store) { m <- tar_read_raw("MA_MODEL_GRID_RI", store = store); r <- ranef(m, probs = c(0.05, 0.95))$`grid_ID:year`[, , "Intercept"]; rm(m); invisible(gc())
   d <- as.data.table(r, keep.rownames = "grid_year"); d[, year := as.integer(substr(grid_year, nchar(grid_year) - 3L, nchar(grid_year)))]; d }
-md <- c(md, "## (i) Fig. S23 (grid_ri_boxplots, MA_MODEL_GRID_RI): cell-years with the 90% interval entirely below / above zero", "")
-for (r in list(c("11", S11), c("10", S10))) {
+md <- c(md, "## (i) The cell-by-year specification (grid_ri_boxplots, MA_MODEL_GRID_RI): cell-years with the 90% interval entirely below / above zero", "")
+for (r in runs) {
   d <- gri(r[2]); tb <- d[, .(cell_years = .N, below = sum(Q95 < 0), above = sum(Q5 > 0)), by = year][order(year)]
   bel <- d[Q95 < 0][order(Estimate)]
-  md <- c(md, sprintf("Run %s: %d cell-years; below zero %d, above zero %d in all.", r[1], nrow(d), sum(tb$below), sum(tb$above)), "",
+  ab <- d[Q5 > 0, .(years = .N), by = .(cell = substr(grid_year, 1L, nchar(grid_year) - 5L))]
+  md <- c(md, sprintf("Run %s: %d cell-years; below zero %d, above zero %d in all.", r[1], nrow(d), sum(tb$below), sum(tb$above)),
+          sprintf("The %d cell-years above zero lie in %d cells, %d of them in a single year.", sum(tb$above), nrow(ab), sum(ab$years == 1L)), "",
           "| year | cell-years | entirely below zero | entirely above zero |", "|---|---|---|---|", tb[, sprintf("| %d | %d | %d | %d |", year, cell_years, below, above)], "",
           if (nrow(bel)) paste0("Below zero: ", paste(bel[, sprintf("%d at %.2f (90%% %.2f to %.2f)", year, Estimate, Q5, Q95)], collapse = "; "), ".") else "None below zero.", "")
   for (i in seq_len(nrow(tb))) { add("i", sprintf("%d cell-years entirely below zero", tb$year[i]), r[1], tb$below[i]); add("i", sprintf("%d cell-years entirely above zero", tb$year[i]), r[1], tb$above[i]) }

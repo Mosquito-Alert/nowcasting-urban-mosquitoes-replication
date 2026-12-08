@@ -208,7 +208,8 @@ make_risk_zone_comparison_blue_yellow <- function(bg_year_xy, aspb_zones,
                                                   path_to_article_plots, this_year,
                                                   zone_year = this_year,
                                                   value_col = "bg_count_day_mean",
-                                                  file = NULL) {
+                                                  file = NULL, legend_inside = NULL,
+                                                  width = 7, height = 6) {
   d <- data.table::as.data.table(bg_year_xy)[year == this_year]
   d$.val <- d[[value_col]]
   d[, qbg := cut(.val, stats::quantile(.val, probs = seq(0, 1, 0.25), na.rm = TRUE),
@@ -225,18 +226,27 @@ make_risk_zone_comparison_blue_yellow <- function(bg_year_xy, aspb_zones,
     ggplot2::coord_sf(expand = FALSE) +
     ggplot2::theme_void(base_size = 12) +
     ggplot2::theme(legend.title.position = "left")
+  # `legend_inside` (x and y, as fractions of the panel) puts the legend over the empty
+  # corner of the map, so that the map fills the width of the file.
+  if (!is.null(legend_inside))
+    p <- p + ggplot2::theme(legend.position = "inside", legend.position.inside = legend_inside,
+                            legend.title.position = "top")
   if (is.null(file)) file <- sprintf("risk_zone_comparison_%d.png", this_year)
   this_path <- paste0(path_to_article_plots, file)
-  ggplot2::ggsave(this_path, p, width = 7, height = 6, dpi = 200)
+  ggplot2::ggsave(this_path, p, width = width, height = height, dpi = 200)
   this_path
 }
 
-# Distance-band gradient: model risk as a function of signed distance to the
-# nearest ASPB risk-zone boundary (negative = inside, positive = outside).
-# Tests the "risk peaks just outside the treated zones" pattern. Computes per
-# ASPB year (same-year model), then averages over years.
+# Distance-band gradient: the expected trap count inside the ASPB risk zones and
+# in rings around them (0-100 m, 100-250 m, ... from the nearest zone).
+# Tests the "risk peaks just outside the zones" pattern. Each zone year is set
+# against the model's surface of the same year; the mean is taken over lattice
+# points and years. The value is the expected catch per trap-day (the year's
+# mean of the daily expected counts). `values_csv`, when given, receives the
+# values drawn.
 make_aspb_distance_gradient <- function(bg_year_xy, aspb_zones, path_to_article_plots,
-                                        file = "aspb_distance_gradient.png") {
+                                        file = "aspb_distance_gradient.png",
+                                        values_csv = NULL) {
   d <- data.table::as.data.table(bg_year_xy)
   upts <- unique(d[, .(point_id, lon, lat)], by = "point_id")
   pts_sf <- sf::st_transform(sf::st_as_sf(upts, coords = c("lon", "lat"), crs = 4326),
@@ -253,26 +263,23 @@ make_aspb_distance_gradient <- function(bg_year_xy, aspb_zones, path_to_article_
                            band = cut(signed, breaks = brks, labels = labs))
   }))
 
-  dl <- d[, .(point_id, model_year = year, ma = ma_prob_year_mean, bg = bg_count_year_sum)]
+  dl <- d[, .(point_id, model_year = year, bg = bg_count_day_mean)]
   m <- merge(dl, band_dt, by.x = c("point_id", "model_year"),
              by.y = c("point_id", "aspb_year"))
-  agg <- m[, .(ma = mean(ma, na.rm = TRUE), bg = mean(bg, na.rm = TRUE), n = .N),
-           by = .(band)][!is.na(band)]
+  agg <- m[, .(bg = mean(bg, na.rm = TRUE), n = .N), by = .(band)][!is.na(band)]
   agg[, band := factor(band, levels = labs)]
-  long <- data.table::rbindlist(list(
-    agg[, .(band, measure = "Mean MA presence prob", value = ma)],
-    agg[, .(band, measure = "Mean annual BG count", value = bg)]
-  ))
-  p <- ggplot2::ggplot(long, ggplot2::aes(x = band, y = value, group = 1)) +
+  data.table::setorder(agg, band)
+  if (!is.null(values_csv))
+    data.table::fwrite(agg[, .(band, females_per_trap_day = bg, point_years = n)], values_csv)
+  p <- ggplot2::ggplot(agg, ggplot2::aes(x = band, y = bg, group = 1)) +
     ggplot2::geom_line(colour = "#d95f02", linewidth = 1) +
     ggplot2::geom_point(colour = "#d95f02", size = 2.5) +
     ggplot2::geom_vline(xintercept = 1.5, linetype = 2, colour = "grey40") +
-    ggplot2::facet_wrap(~ measure, scales = "free_y") +
-    ggplot2::labs(x = "Signed distance to nearest ASPB risk-zone boundary (m; negative = inside the zone)",
-                  y = "Mean model risk") +
-    ggplot2::theme_minimal(base_size = 13)
+    ggplot2::labs(x = "Distance from the nearest ASPB risk zone (m)",
+                  y = "Expected females per trap-day") +
+    ggplot2::theme_minimal(base_size = 15)
   this_path <- paste0(path_to_article_plots, file)
-  ggplot2::ggsave(this_path, p, width = 12, height = 5.5, dpi = 150)
+  ggplot2::ggsave(this_path, p, width = 6, height = 6, dpi = 200, bg = "white")
   this_path
 }
 

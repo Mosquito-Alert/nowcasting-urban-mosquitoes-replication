@@ -4,15 +4,15 @@ This page describes how the authors ran the pipeline for the article, and how to
 
 ## Time and hardware
 
-The authors' run took 36 hours on a computer with 16 cores and 64 GB of memory:
+The authors' run took about 35 and a half hours on a computer with 24 cores and 192 GB of memory:
 
-- 18 hours for the models, the predictions, the forecasts, the figures and the scripts behind the article's numbers;
-- 16 hours for the comparison of count models (the "ladder" of table S1);
+- 19 hours for the models, the predictions, the forecasts, the figures and the scripts behind the article's numbers;
+- 15 hours for the comparison of count models (the "ladder" of table S1);
 - an hour and a half for the leave-future-out cross-validation.
 
-That run reused the data preparation of the authors' previous run. A run from an empty store also prepares the data, which takes additional time.
+That run started from the inputs and the data preparation of the authors' previous run. Downloading the inputs, ERA5-Land above all, takes additional time.
 
-Memory is the constraint. Each yearly prediction surface loads the Mosquito Alert and BG trap models and the 20 m lattice, and two of them built at once can exhaust 64 GB. The pipeline therefore keeps only the objects in use in memory (`memory = "transient"` in `_targets.R`) and limits the cores that a single target uses (`ncores = 8`).
+Memory is the constraint. Each yearly prediction surface loads the Mosquito Alert and BG trap models and the 20 m lattice. The authors' run built two yearly surfaces at once, beside other targets. Its R processes then held about 150 GB between them for a minute (a sum that counts shared memory more than once), and about 85 GB of the computer's memory were in use. With fewer targets built at once it needs less: the comparison of count models alone stays under 30 GB. On a computer with less memory, build the yearly surfaces one at a time, as the steps below do; the authors have not measured the memory of a run done that way. The pipeline keeps only the objects in use in memory (`memory = "transient"` in `_targets.R`) and limits the cores that a single target uses (`ncores = 8`).
 
 ## 1. Software
 
@@ -33,11 +33,11 @@ Memory is the constraint. Each yearly prediction surface loads the Mosquito Aler
 
 | Setting | Value for the article | What it does |
 |---|---|---|
-| As-of date | 5 September 2026, in `make_end_date()` in `R/parameters.R` | The last day of data used. Leave `PIPELINE_MODE` unset: `PIPELINE_MODE=LIVE` replaces the date with today's |
+| As-of date | 28 November 2026, in `make_end_date()` in `R/parameters.R` | The last day of data used. Leave `PIPELINE_MODE` unset: `PIPELINE_MODE=LIVE` replaces the date with today's |
 | `ERA5_FREEZE=1` and `NOWCAST_FREEZE_INPUTS=1` | Set both, for every targets command | The download targets use the files already in `data/` instead of fetching new copies. A fresh store without them downloads the public inputs again, and newer versions of some of them would change the results. The variables enter the commands of the download targets, so set them for `tar_outdated()` and the other targets functions too: without them about 40 targets, the three models among them, read as outdated |
 | `TARGETS_PRED_NDRAWS_CITYWIDE`, `TARGETS_PRED_NDRAWS_BARRIS`, `TARGETS_PRED_SUBSAMPLE_CITYWIDE` | Leave unset | The defaults (250 posterior draws; 20,000 lattice points a day for the citywide series) are the article's |
 | `FRESHNESS_SKIP` | Leave unset | The first target, `data_freshness`, stops the run when an input ends too long before the as-of date |
-| `path_to_article_plots` in `R/parameters.R` | A folder of your own | The folder the figures are written to, by the targets and by the figure scripts. It is set to the authors' folder; change it before a run |
+| `NOWCAST_ARTICLE_PLOTS` | A folder of your own, set for every targets command | The folder the figures are written to, by the targets and by the figure scripts (`path_to_article_plots` in `R/parameters.R`). Without the variable it is the authors' folder. The value enters the targets that write figures: with another value they read as outdated, and the models do not |
 
 The pipeline runs with `error = "continue"`: a target that fails does not stop the others. After every step, `targets::tar_errored()` should return nothing.
 
@@ -62,8 +62,8 @@ Then check the BG trap model's convergence: R-hat at most 1.02 and bulk effectiv
 - *The daily series* (targets whose names start with `predictions_ma_bg_dates_`) run in parallel, one year per worker:
 
   ```r
-  Sys.setenv(TARGETS_FUTURE_WORKERS = "8")
-  targets::tar_make_future(names = tidyselect::starts_with("predictions_ma_bg_dates_"), workers = 8)
+  Sys.setenv(TARGETS_FUTURE_WORKERS = "4")
+  targets::tar_make_future(names = tidyselect::starts_with("predictions_ma_bg_dates_"), workers = 4)
   ```
 
   The worker count has to be given both ways: `_targets.R` sets up the workers from the environment variable.

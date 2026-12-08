@@ -21,7 +21,7 @@ The pipeline code contained in this repository prepares the data, fits the model
 | `scripts/` | Steps run outside the pipeline: the weather downloads, two long evaluations whose results the pipeline reads, the scripts behind tables and numbers quoted in the article, and the builders of the open datasets |
 | `tests/` | Tests of the functions. Run them with `Rscript tests/testthat.R` |
 | `docs/` | [Where each figure, table and number comes from](docs/article-map.md), [the inputs](docs/data-inputs.md), and [how the pipeline is run](docs/running.md) |
-| `data/` | Two small input files. The other inputs belong here too but are not part of the repository |
+| `data/` | Three small input files. The other inputs belong here too but are not part of the repository |
 | `notes/` | Where the scripts write their tables; three small reference files that scripts read are included |
 | `renv.lock` | The versions of the R packages |
 
@@ -31,13 +31,20 @@ Some inputs cannot be published, so the pipeline cannot be run from start to fin
 
 | | Public | Not public |
 |---|---|---|
-| Observations | The Mosquito Alert reports, the BG trap collections, the smart-trap detections and the risk zones of the Barcelona Public Health Agency, as the models use them (four datasets, listed below) | The exact trap locations, the raw extract of reports, and the names and codes of the risk zones |
+| Observations | The Mosquito Alert reports, the BG trap collections, the smart-trap detections and the risk zones of the Barcelona Public Health Agency, as the models use them (four datasets, listed below) | The exact locations of the BG traps, the raw extract of reports, and the names and codes of the risk zones |
 | Covariates | Weather (ERA5-Land, SEAS5), land cover (Urban Atlas), census data, Mosquito Alert sampling effort | The agency's layer of private green spaces and its records of storm drains |
-| Prepared files | Two small tables in `data/` | The prediction lattices and a few other files that the pipeline reads but that no code here builds |
+| Prepared files | Three small files in `data/` | The prediction lattices and a few other files that the pipeline reads but that no code here builds |
 
 [docs/data-inputs.md](docs/data-inputs.md) lists every input, where it comes from and where the pipeline expects it. With all inputs in place, the pipeline produces the article's results. The authors are repeating their run from a fresh copy of this repository and will report the outcome here.
 
-Without them a reader can still read every step, run the tests, download the public inputs with the scripts provided, and examine the observations in the four datasets.
+### For readers without the restricted inputs
+
+The pipeline needs the restricted inputs, so without them it cannot be run. No credential or request is needed for what follows, which uses public material only:
+
+- read every step of the analysis, from the inputs to each figure, table and number of the article ([docs/article-map.md](docs/article-map.md));
+- run the tests (`Rscript tests/testthat.R`): they exercise the functions on small made-up data and need none of the inputs;
+- download the public inputs with the scripts provided;
+- analyse the four datasets below. They hold every observation the models use, with the covariates that the models take from the restricted layers, so the observations can be studied and modelled without those layers.
 
 ## Data
 
@@ -47,7 +54,7 @@ Without them a reader can still read every step, run the tests, download the pub
 | BG-Sentinel trap collections of *Aedes albopictus* females, Barcelona, 2018-2025 | [10.5281/zenodo.24568626](https://doi.org/10.5281/zenodo.24568626) |
 | Smart-trap hourly detections of female *Aedes* mosquitoes, Barcelona, 2020-2026 | [10.5281/zenodo.24568716](https://doi.org/10.5281/zenodo.24568716) |
 | Mosquito risk zones designated by the Barcelona Public Health Agency (ASPB), 2019-2026 | [10.5281/zenodo.24568691](https://doi.org/10.5281/zenodo.24568691) |
-| Mosquito Alert sampling effort, version v2026.09.06 | [10.5281/zenodo.22453134](https://doi.org/10.5281/zenodo.22453134) |
+| Mosquito Alert sampling effort, version v2026.12.03 | [10.5281/zenodo.24769323](https://doi.org/10.5281/zenodo.24769323) |
 
 The first four were built from the pipeline's data by `scripts/make_ma_open_presences.R`, `scripts/make_bg_open_data.R`, `scripts/make_st_open_data.R` and `scripts/make_aspb_open_zones.R`.
 
@@ -57,7 +64,7 @@ The first four were built from the pipeline's data by `scripts/make_ma_open_pres
 
 ## Where outputs go
 
-- **Figures.** The figure targets write PNG files to the folder named by `path_to_article_plots` in `R/parameters.R`, which is `~/research/nowcasting-mosquitoes-article/images/`. Create that folder or change the path. Changing the path makes `targets` rebuild the figures, not the models.
+- **Figures.** The figure targets write PNG files to the folder named by `path_to_article_plots` in `R/parameters.R`: the folder that the environment variable `NOWCAST_ARTICLE_PLOTS` names or, without it, `~/research/nowcasting-mosquitoes-article/images/`. Set the variable or create that folder. A change of folder makes `targets` rebuild the figures, not the models.
 - **Tables and numbers.** The scripts write to `notes/`.
 - **Data products.** Intermediate files are written under `data/`, and the pipeline's own store is `_targets/`.
 
@@ -65,7 +72,7 @@ The first four were built from the pipeline's data by `scripts/make_ma_open_pres
 
 | Term in the code | Meaning |
 |---|---|
-| run 11, `run11` in file names | The complete run of the pipeline behind the submitted article. A few scripts compare it with the run before it (run 10) |
+| run 11, `run11` in file names | The authors' first complete run with the models of the article, on data to 5 September 2026. The article's results come from a later run of the same models on data to 28 November 2026, and the scripts kept their names: where a script prints "run 11", read "this run". A few scripts print beside it the values of the run before (run 10) |
 | `item77` in a file name | A numbered request in the authors' working notes. The script is described by what it computes |
 | laptop trial, item 47 (in a few printed messages) | The authors' own tests before the full run, and a numbered request in their working notes |
 | MA, `malert` | Mosquito Alert |
@@ -107,4 +114,4 @@ Palmer, J.R.B. (2026). Replication code for "Nowcasting Urban Vector Mosquitoes 
 
 ## Contact
 
-John R.B. Palmer, Universitat Pompeu Fabra, corresponding author of the article.
+John R.B. Palmer, Universitat Pompeu Fabra.
