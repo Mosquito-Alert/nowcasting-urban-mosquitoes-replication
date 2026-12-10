@@ -131,9 +131,6 @@ write_aspb_open_zones_package <- function(open, dir, version = "1.0.0", raw_file
     vapply(names(n_year), function(y) sprintf("| %s | %d | %.0f | %.2f |", y, as.integer(n_year[[y]]),
                                               sum(area_ha[open$year == as.integer(y)]), stats::median(area_ha[open$year == as.integer(y)])), character(1)), "",
     "Many zones keep the same outline from one year to the next, so the same polygon can appear under several years.", "",
-    "## What is not included", "",
-    "At the agency's request this release holds the risk-zone information only. The names of the zones and the agency's internal",
-    "identifiers and codes are left out. Every zone of the agency's layers is included, and the geometries are the agency's, unchanged.", "",
     "## Licence and citation", "",
     "Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International (CC BY-NC-ND 4.0). The zones are the work of the Agencia de Salut Publica de Barcelona.",
     "Please cite this dataset (see its Zenodo record for the DOI) and the article.")

@@ -57,3 +57,17 @@ test_that("the device cell comes from the listed position, not from the placehol
   expect_identical(make_st_open_hourly(h, cad)$devices[device_id == "ASPB-029", cell_025deg], "2.175_41.375")
   expect_error(make_st_open_hourly(h, cad, smart_trap_locations = loc[loc$name != "ASPB-029", ]), "no position")
 })
+
+test_that("the device table carries the listed position, first site first, in the schema's column order", {
+  h <- data.table(trap_ID = c("ASPB 4", "ASPB 7 (Pedralbes 4x4)"), date_hour_utc = as.POSIXct("2026-06-01 10:00:00", tz = "UTC") + 3600 * 0:1,
+                  aedes_female = 0L, test_pulse = 1L, TigacellID = "2.175_41.375")
+  h[, date_hour_local := lubridate::with_tz(date_hour_utc, "Europe/Madrid")]
+  h[, date_local := as.Date(format(date_hour_local, "%Y-%m-%d"))]
+  loc <- data.frame(name = c("ASPB 4 (first site)", "ASPB 4 (second site)", "ASPB 7 (Pedralbes 4x4)"),
+                    lat = c(41.406460, 41.367406, 41.388301), lon = c(2.150678, 2.156942, 2.117406))
+  out <- make_st_open_hourly(h, data.table(trap_ID = unique(h$trap_ID), cadence = 1L), smart_trap_locations = loc)
+  expect_identical(names(out$devices), c("device_id", "first_day", "last_day", "n_hours", "n_aedes_female", "lat", "lon", "cell_025deg", "pulses_per_hour"))
+  expect_equal(out$devices[device_id == "ASPB 4", c(lat, lon)], c(41.406460, 2.150678))
+  expect_equal(out$devices[device_id == "ASPB 7b", c(lat, lon)], c(41.388301, 2.117406))
+  expect_false("lat" %in% names(make_st_open_hourly(h, data.table(trap_ID = unique(h$trap_ID), cadence = 1L))$devices))
+})

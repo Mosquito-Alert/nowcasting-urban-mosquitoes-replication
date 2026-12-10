@@ -5,11 +5,12 @@
 #     967 of the 1,106: the 2026 reports and the AI-classified recent reports postdate its
 #     last release, v1.055.2026 of 24 Feb 2026).
 # Both are written as Frictionless Data Packages (datapackage.json + CSV + README). Neither
-# carries participant identifiers or exact trap coordinates; the presence table's location
-# columns are chosen with the `location` argument of make_ma_open_presences().
+# carries participant identifiers. The smart-trap device table gives each device's position from
+# data/smart_trap_locations.csv; the presence table's location columns are chosen with the
+# `location` argument of make_ma_open_presences().
 # ============================================================================
 
-#' Device labels for release. Device locations are not released, and some labels of the source carry a note in
+#' Device labels for release. Some labels of the source carry a note in
 #' parentheses that names a place (a later deployment of a numbered device, which the source lists, and the
 #' smart-trap model treats, as a separate trap). Such a label is released as the device's label followed by "b".
 #' A label of any other form, or two labels that would coincide, stops the build.
@@ -31,10 +32,10 @@ st_open_device_labels <- function(ids) {
 #'   last hour of the weather record: the smart-trap model uses only the hours that have weather, and the
 #'   hourly table can run a few days beyond it.
 #' @param smart_trap_locations Table read by read_smart_trap_locations() (name, lat, lon). When given, each
-#'   device's 0.025-degree cell comes from its listed position (the first listed, for a device that moved;
-#'   a label ending in 'b' takes the position of its device number), because the newer devices send a
-#'   placeholder position with their events. A device without a listed position stops the build. NULL keeps
-#'   the cell of each device's first event.
+#'   device's position (lat, lon) and 0.025-degree cell come from its listed position (the first listed, for a
+#'   device with more than one; a label ending in 'b' takes the position of its device number), because the
+#'   newer devices send a placeholder position with their events. A device without a listed position stops the
+#'   build. NULL keeps the cell of each device's first event and adds no position.
 #' @return list(hourly = data.table, devices = data.table).
 make_st_open_hourly <- function(sts_hourly, st_cadence, last_hour_utc = NULL, smart_trap_locations = NULL) {
   h <- data.table::copy(data.table::as.data.table(sts_hourly))
@@ -55,9 +56,10 @@ make_st_open_hourly <- function(sts_hourly, st_cadence, last_hour_utc = NULL, sm
     base <- sub("b$", "", devices$device_id)
     miss <- setdiff(base, names(cell))
     if (length(miss)) stop("make_st_open_hourly(): no position in the location table for ", paste(miss, collapse = ", "))
-    devices[, cell_025deg := unname(cell[base])]
+    devices[, `:=`(cell_025deg = unname(cell[base]), lat = loc$lat[match(base, loc$label)], lon = loc$lon[match(base, loc$label)])]
   }
   devices <- merge(devices, cad, by = "device_id", all.x = TRUE)[order(first_day)]
+  if ("lat" %in% names(devices)) data.table::setcolorder(devices, c("device_id", "first_day", "last_day", "n_hours", "n_aedes_female", "lat", "lon", "cell_025deg", "pulses_per_hour"))
   list(hourly = hourly, devices = devices)
 }
 

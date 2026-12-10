@@ -26,9 +26,13 @@ fields <- list(
   f("dist_private_green_m", "number", "Distance (m) from the report location to the nearest private green space, rounded to 1 m, as used by the model. The private green layer (NDVI-derived private vegetation patches) was provided by the Agencia de Salut Publica de Barcelona and is not redistributed."),
   f("lon", "number", "Longitude (WGS84)."), f("lat", "number", "Latitude (WGS84)."))
 fields <- Filter(function(z) z$name %in% names(x), fields)
-readme <- c("# Mosquito Alert Ae. albopictus presence records used in the article, Barcelona 2018-2026", "",
-  "One row per validated Ae. albopictus report inside Barcelona municipality that enters the Mosquito Alert model as a presence,",
-  "with the model's covariates at the report location. No participant identifiers.",
+mon_year <- function(d) sprintf("%s %s", month.name[as.integer(format(d, "%m"))], format(d, "%Y"))
+readme <- c("# Mosquito Alert presence records of Aedes albopictus, Barcelona, 2018-2026", "",
+  sprintf("Reports of the Asian tiger mosquito (Aedes albopictus) sent through the Mosquito Alert citizen-science app from inside the municipality of Barcelona between %s and %s and validated as this species: %s by Mosquito Alert's entomology team and %s recent reports, not yet reviewed by the team, by its AI image classifier at high confidence.",
+          mon_year(min(as.Date(x$date))), mon_year(max(as.Date(x$date))), format(sum(x$validation == "expert"), big.mark = ","), format(sum(x$validation == "ai_high_confidence"), big.mark = ",")),
+  sprintf("These %s reports are the presence records of the citizen-science model in the article 'Nowcasting, Hindcasting, and Forecasting Urban Vector Mosquitoes for Public Health Decision-Making' (Palmer et al.), which estimates the probability that at least one validated report is sent from a given place on a given day.",
+          format(nrow(x), big.mark = ",")),
+  "One row per report, with the covariates the model uses at the report location. No participant identifiers are included.",
   loc_txt,
   "The private green layer behind dist_private_green_m was provided by the Agencia de Salut Publica de Barcelona and is not redistributed; only the per-report distance is released.",
   "The full public Mosquito Alert report dataset is at https://doi.org/10.5281/zenodo.597466 (daily versions; v1.055.2026 of 24 Feb 2026",
