@@ -108,14 +108,8 @@ write_aspb_open_zones_package <- function(open, dir, version = "1.0.0", raw_file
   jsonlite::write_json(pkg, file.path(dir, "datapackage.json"), auto_unbox = TRUE, pretty = TRUE, null = "null", na = "null")
   readme <- c(
     sprintf("# Mosquito risk zones designated by the Barcelona Public Health Agency (ASPB), %d-%d", yrs[1], yrs[2]), "",
-    sprintf("The mosquito risk zones that the Barcelona Public Health Agency (Agencia de Salut Publica de Barcelona, ASPB) designated for each year from %d to %d: %d polygons.", yrs[1], yrs[2], nrow(open)),
-    sprintf("They are the layer against which the model estimates are compared in '%s'; they enter none of the article's models.", article), "",
-    "Like many local public health agencies confronting vector mosquitoes, the ASPB starts each year by drawing a map of high-risk",
-    "zones on which to focus its surveillance and control for the season. The zones are drawn on information from the preceding year:",
-    "entomological information from the agency's field surveillance and inspections, complaints received from residents, observations",
-    "transmitted through Mosquito Alert, epidemiological and arbovirus surveillance, and the presence of vulnerable populations and",
-    "sensitive sites. They express the agency's assessment of potential disease-transmission risk arising from the confluence of human",
-    "and mosquito activity. They are not a map of mosquito abundance, and they should not be read as one.", "",
+    sprintf("The mosquito risk zones that the Barcelona Public Health Agency (Agencia de Salut Publica de Barcelona, ASPB) designated for each year from %d to %d: %d polygons. They are the layer against which the model estimates are compared in '%s'.", yrs[1], yrs[2], nrow(open), article), "",
+    "The ASPB draws these zones based on information from the preceding year: entomological information from the agency's field surveillance and inspections, complaints received from residents, observations transmitted through Mosquito Alert, epidemiological and arbovirus surveillance, and the presence of vulnerable populations and sensitive sites. They express the agency's assessment of potential disease-transmission risk arising from the confluence of human and mosquito activity. They are not a map of mosquito abundance.", "",
     sprintf("Version %s, created %s by `scripts/make_aspb_open_zones.R` of the replication code (%s).", version,
             substr(pkg$created, 1, 10), pkg$provenance$code_repository), "",
     "## Files", "",
