@@ -30,8 +30,13 @@ st_open_device_labels <- function(ids) {
 #' @param last_hour_utc last hour to release (POSIXct), or NULL to release every hour. The script passes the
 #'   last hour of the weather record: the smart-trap model uses only the hours that have weather, and the
 #'   hourly table can run a few days beyond it.
+#' @param smart_trap_locations Table read by read_smart_trap_locations() (name, lat, lon). When given, each
+#'   device's 0.025-degree cell comes from its listed position (the first listed, for a device that moved;
+#'   a label ending in 'b' takes the position of its device number), because the newer devices send a
+#'   placeholder position with their events. A device without a listed position stops the build. NULL keeps
+#'   the cell of each device's first event.
 #' @return list(hourly = data.table, devices = data.table).
-make_st_open_hourly <- function(sts_hourly, st_cadence, last_hour_utc = NULL) {
+make_st_open_hourly <- function(sts_hourly, st_cadence, last_hour_utc = NULL, smart_trap_locations = NULL) {
   h <- data.table::copy(data.table::as.data.table(sts_hourly))
   need <- c("trap_ID", "date_hour_utc", "date_hour_local", "aedes_female", "test_pulse", "TigacellID")
   miss <- setdiff(need, names(h)); if (length(miss)) stop("make_st_open_hourly(): missing columns: ", paste(miss, collapse = ", "))
@@ -44,6 +49,14 @@ make_st_open_hourly <- function(sts_hourly, st_cadence, last_hour_utc = NULL) {
   cad <- data.table::as.data.table(st_cadence)[, .(device_id = st_open_device_labels(trap_ID), pulses_per_hour = as.integer(cadence))]
   devices <- h[, .(first_day = min(as.Date(date_local)), last_day = max(as.Date(date_local)), n_hours = .N,
                    n_aedes_female = sum(aedes_female, na.rm = TRUE), cell_025deg = as.character(TigacellID[1])), by = .(device_id = as.character(trap_ID))]
+  if (!is.null(smart_trap_locations) && nrow(smart_trap_locations)) {
+    loc <- data.table::as.data.table(smart_trap_locations)[, .(lat = lat[1], lon = lon[1]), by = .(label = smart_trap_label(name))]
+    cell <- stats::setNames(paste(round(floor(loc$lon / 0.025) * 0.025, 3), round(floor(loc$lat / 0.025) * 0.025, 3), sep = "_"), loc$label)
+    base <- sub("b$", "", devices$device_id)
+    miss <- setdiff(base, names(cell))
+    if (length(miss)) stop("make_st_open_hourly(): no position in the location table for ", paste(miss, collapse = ", "))
+    devices[, cell_025deg := unname(cell[base])]
+  }
   devices <- merge(devices, cad, by = "device_id", all.x = TRUE)[order(first_day)]
   list(hourly = hourly, devices = devices)
 }

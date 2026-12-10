@@ -33,11 +33,11 @@ readme <- c("# Mosquito Alert Ae. albopictus presence records used in the articl
   "The private green layer behind dist_private_green_m was provided by the Agencia de Salut Publica de Barcelona and is not redistributed; only the per-report distance is released.",
   "The full public Mosquito Alert report dataset is at https://doi.org/10.5281/zenodo.597466 (daily versions; v1.055.2026 of 24 Feb 2026",
   sprintf("was current when this analysis was prepared and holds %s of these %s records by report_id; the rest postdate it).", format(n_public, big.mark = ","), format(nrow(x), big.mark = ",")),
-  "", sprintf("Version %s. Built by `scripts/make_ma_open_presences.R` of the replication code (https://github.com/Mosquito-Alert/nowcasting-urban-mosquitoes-replication).", version), "Licence: CC BY 4.0. Cite the article ('Nowcasting Urban Vector Mosquitoes for Public Health Decision-making') and this package.", "",
+  "", sprintf("Version %s. Built by `scripts/make_ma_open_presences.R` of the replication code (https://github.com/Mosquito-Alert/nowcasting-urban-mosquitoes-replication).", version), "Licence: CC BY 4.0. Cite the article ('Nowcasting, Hindcasting, and Forecasting Urban Vector Mosquitoes for Public Health Decision-Making') and this package.", "",
   frictionless_loading_section(c(presences = "mosquito_alert_presences")))
 dir <- sprintf("data/open/mosquito_alert_presences_v%s", version)
 write_frictionless_package(list(mosquito_alert_presences = x), list(mosquito_alert_presences = fields), dir,
   name = "mosquito-alert-presences-barcelona", title = "Mosquito Alert Ae. albopictus presence records, Barcelona 2018-2026 (as used in the article)",
-  description = "Validated Aedes albopictus reports from Mosquito Alert inside Barcelona municipality that the models of the article 'Nowcasting Urban Vector Mosquitoes for Public Health Decision-making' treat as presences, with model covariates.",
+  description = "Validated Aedes albopictus reports from Mosquito Alert inside Barcelona municipality that the models of the article 'Nowcasting, Hindcasting, and Forecasting Urban Vector Mosquitoes for Public Health Decision-Making' treat as presences, with model covariates.",
   version = version, readme = paste(readme, collapse = "\n"), provenance = list(generated_by = "scripts/make_ma_open_presences.R", code_repository = "https://github.com/Mosquito-Alert/nowcasting-urban-mosquitoes-replication", public_dataset_version = "10.5281/zenodo.18751762"))
 cat(sprintf("wrote %s: %d presences; validation: %s\n", dir, nrow(x), paste(names(table(x$validation)), table(x$validation), collapse = ", ")))

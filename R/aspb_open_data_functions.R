@@ -72,7 +72,7 @@ check_aspb_open_zones <- function(open, aspb_zones_all, tol = 0.05) {
 #' @param article Title of the article the layer is used in.
 #' @return The directory, invisibly.
 write_aspb_open_zones_package <- function(open, dir, version = "1.0.0", raw_files = character(),
-                                          article = "Nowcasting Urban Vector Mosquitoes for Public Health Decision-making") {
+                                          article = "Nowcasting, Hindcasting, and Forecasting Urban Vector Mosquitoes for Public Health Decision-Making") {
   att <- setdiff(names(open), attr(open, "sf_column"))
   if (!identical(att, c("year", "zone_id"))) stop("write_aspb_open_zones_package(): the release may hold `year` and `zone_id` only")
   dir.create(dir, recursive = TRUE, showWarnings = FALSE)
@@ -96,7 +96,7 @@ write_aspb_open_zones_package <- function(open, dir, version = "1.0.0", raw_file
     profile = "data-package", name = "aspb-mosquito-risk-zones-barcelona",
     title = sprintf("Mosquito risk zones designated by the Barcelona Public Health Agency (ASPB), %d-%d", yrs[1], yrs[2]),
     description = description, version = version, created = format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"),
-    licenses = list(list(name = "CC-BY-4.0", title = "Creative Commons Attribution 4.0", path = "https://creativecommons.org/licenses/by/4.0/")),
+    licenses = list(list(name = "CC-BY-NC-ND-4.0", title = "Creative Commons Attribution-NonCommercial-NoDerivatives 4.0", path = "https://creativecommons.org/licenses/by-nc-nd/4.0/")),
     sources = list(list(title = "Agencia de Salut Publica de Barcelona (ASPB): yearly risk-zone layers (working files, not public)")),
     resources = list(res(gpkg, "gpkg", "application/geopackage+sqlite3", sprintf("EPSG:%s (%s)", crs$epsg, crs$Name))),
     provenance = list(
@@ -135,7 +135,7 @@ write_aspb_open_zones_package <- function(open, dir, version = "1.0.0", raw_file
     "At the agency's request this release holds the risk-zone information only. The names of the zones and the agency's internal",
     "identifiers and codes are left out. Every zone of the agency's layers is included, and the geometries are the agency's, unchanged.", "",
     "## Licence and citation", "",
-    "Creative Commons Attribution 4.0 International (CC BY 4.0). The zones are the work of the Agencia de Salut Publica de Barcelona.",
+    "Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International (CC BY-NC-ND 4.0). The zones are the work of the Agencia de Salut Publica de Barcelona.",
     "Please cite this dataset (see its Zenodo record for the DOI) and the article.")
   writeLines(readme, file.path(dir, "README.md"))
   invisible(dir)

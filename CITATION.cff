@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this code, please cite the article and this repository."
-title: 'Replication code for "Nowcasting Urban Vector Mosquitoes for Public Health Decision-making"'
+title: 'Replication code for "Nowcasting, Hindcasting, and Forecasting Urban Vector Mosquitoes for Public Health Decision-Making"'
 type: software
 version: 1.0.0
 doi: 10.5281/zenodo.24609858
@@ -10,7 +10,7 @@ authors:
   - family-names: Palmer
     given-names: John R.B.
     orcid: "https://orcid.org/0000-0002-2648-7860"
-    affiliation: "Department of Politics and Social Sciences, Universitat Pompeu Fabra, Barcelona, Spain"
+    affiliation: "Department of Political and Social Sciences, Universitat Pompeu Fabra, Barcelona, Spain"
 keywords:
   - Aedes albopictus
   - nowcasting
@@ -20,7 +20,7 @@ keywords:
   - Bayesian hierarchical models
 preferred-citation:
   type: article
-  title: "Nowcasting Urban Vector Mosquitoes for Public Health Decision-making"
+  title: "Nowcasting, Hindcasting, and Forecasting Urban Vector Mosquitoes for Public Health Decision-Making"
   status: submitted
   year: 2026
   authors:

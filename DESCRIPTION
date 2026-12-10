@@ -2,7 +2,7 @@ Package: nowcastingUrbanMosquitoes
 Title: Nowcasting Urban Vector Mosquitoes
 Version: 0.0.0.9000
 Description: Project code for data preparation, modeling, prediction, and reporting for
-    "Nowcasting Urban Vector Mosquitoes for Public Health Decision-Making".
+    "Nowcasting, Hindcasting, and Forecasting Urban Vector Mosquitoes for Public Health Decision-Making".
 License: GPL-3
 Encoding: UTF-8
 Depends: R (>= 4.4.0)

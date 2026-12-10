@@ -2,7 +2,7 @@
 
 This repository holds the code for the article
 
-> Palmer, J.R.B., Eritja, R., Sanpera-Calbet, I., Montalvo, T., Encarnação, J., Michaelakis, A., Molina, I. and Bartumeus, F. *Nowcasting Urban Vector Mosquitoes for Public Health Decision-making.* Submitted, 2026.
+> Palmer, J.R.B., Eritja, R., Sanpera-Calbet, I., Montalvo, T., Encarnação, J., Michaelakis, A., Molina, I. and Bartumeus, F. *Nowcasting, Hindcasting, and Forecasting Urban Vector Mosquitoes for Public Health Decision-Making.* Submitted, 2026.
 
 The article estimates the activity and abundance of the Asian tiger mosquito (*Aedes albopictus*) across Barcelona, day by day and on a 20 m lattice, from three sources of surveillance data: Internet-connected smart traps, citizen-science reports sent through [Mosquito Alert](https://www.mosquitoalert.com), and conventional BG-Sentinel adult traps. Three Bayesian models are fitted in a chain, each feeding the next:
 
@@ -108,7 +108,7 @@ The code is released under the GNU General Public License, version 3 (see `LICEN
 
 If you use it, please cite the article and this code:
 
-Palmer, J.R.B. (2026). Replication code for "Nowcasting Urban Vector Mosquitoes for Public Health Decision-making" (version 1.0.0). Zenodo. https://doi.org/10.5281/zenodo.24609858
+Palmer, J.R.B. (2026). Replication code for "Nowcasting, Hindcasting, and Forecasting Urban Vector Mosquitoes for Public Health Decision-Making" (version 1.0.0). Zenodo. https://doi.org/10.5281/zenodo.24609858
 
 `CITATION.cff` has both.
 

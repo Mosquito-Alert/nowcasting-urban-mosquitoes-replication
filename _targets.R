@@ -1,4 +1,4 @@
-# The pipeline of the article "Nowcasting Urban Vector Mosquitoes for Public Health Decision-making", written
+# The pipeline of the article "Nowcasting, Hindcasting, and Forecasting Urban Vector Mosquitoes for Public Health Decision-Making", written
 # with the R package targets. Each tar_target() is one step: `name` is the object it builds and `command` the
 # code that builds it, in most cases a call to a function of R/.
 #

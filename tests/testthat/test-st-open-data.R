@@ -40,3 +40,20 @@ test_that("hours after the last hour given are left out, and the device table fo
   expect_identical(to_23$devices[device_id == "ASPB-027", n_aedes_female], 2L)
   expect_identical(to_23$devices[device_id == "ASPB-027", last_day], as.Date("2026-11-29"))   # 23:00 UTC is 00:00 of the next day in Barcelona
 })
+
+test_that("the device cell comes from the listed position, not from the placeholder the events carry", {
+  h <- data.table(trap_ID = c("ASPB 4", "ASPB 4", "ASPB-029", "ASPB 7 (Pedralbes 4x4)"),
+                  date_hour_utc = as.POSIXct("2026-06-01 10:00:00", tz = "UTC") + 3600 * 0:3,
+                  aedes_female = 0L, test_pulse = 1L, TigacellID = "2.175_41.375")
+  h[, date_hour_local := lubridate::with_tz(date_hour_utc, "Europe/Madrid")]
+  h[, date_local := as.Date(format(date_hour_local, "%Y-%m-%d"))]
+  cad <- data.table(trap_ID = unique(h$trap_ID), cadence = 1L)
+  loc <- data.frame(name = c("ASPB 4 (first site)", "ASPB 4 (second site)", "ASPB-029", "ASPB 7 (Pedralbes 4x4)"),
+                    lat = c(41.406460, 41.367406, 41.377279, 41.388301), lon = c(2.150678, 2.156942, 2.167262, 2.117406))
+  out <- make_st_open_hourly(h, cad, smart_trap_locations = loc)
+  expect_identical(out$devices[device_id == "ASPB 4", cell_025deg], "2.15_41.4")      # first listed site
+  expect_identical(out$devices[device_id == "ASPB-029", cell_025deg], "2.15_41.375")
+  expect_identical(out$devices[device_id == "ASPB 7b", cell_025deg], "2.1_41.375")    # a 'b' label takes its number's position
+  expect_identical(make_st_open_hourly(h, cad)$devices[device_id == "ASPB-029", cell_025deg], "2.175_41.375")
+  expect_error(make_st_open_hourly(h, cad, smart_trap_locations = loc[loc$name != "ASPB-029", ]), "no position")
+})

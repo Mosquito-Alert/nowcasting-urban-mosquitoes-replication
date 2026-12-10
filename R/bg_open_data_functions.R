@@ -145,8 +145,8 @@ write_bg_open_data_package <- function(tbl, dir, raw_dir = NULL, version = "1.0.
     title = "BG-Sentinel trap collections of Aedes albopictus females, Barcelona, 2018 onward",
     description = paste(
       "One row per trap collection (deployment) of the BG-Sentinel adult mosquito traps run in Barcelona in",
-      "collaboration with the Barcelona Public Health Agency (ASPB), as used in 'Nowcasting Urban Vector",
-      "Mosquitoes for Public Health Decision-making'.",
+      "collaboration with the Barcelona Public Health Agency (ASPB), as used in 'Nowcasting, Hindcasting, and Forecasting",
+      "Urban Vector Mosquitoes for Public Health Decision-Making'.",
       "Counts are female Aedes albopictus; collections that caught none are present with",
       "a count of 0. Exact trap locations are not released (some traps were hosted in private spaces);",
       "each trap carries its 400 m grid cell, 0.025-degree sampling cell and neighbourhood instead."),
