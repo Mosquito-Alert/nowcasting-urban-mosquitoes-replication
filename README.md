@@ -72,9 +72,8 @@ The first four were built from the pipeline's data by `scripts/make_ma_open_pres
 
 | Term in the code | Meaning |
 |---|---|
-| run 11, `run11` in file names | The authors' first complete run with the models of the article, on data to 5 September 2026. The article's results come from a later run of the same models on data to 28 November 2026, and the scripts kept their names: where a script prints "run 11", read "this run". A few scripts print beside it the values of the run before (run 10) |
-| `item77` in a file name | A numbered request in the authors' working notes. The script is described by what it computes |
-| laptop trial, item 47 (in a few printed messages) | The authors' own tests before the full run, and a numbered request in their working notes |
+| run 11, run 10 (in printed output) | Runs of the pipeline by the authors. Run 11 was their first complete run with the models of the article, on data to 5 September 2026; the article's results come from a later run of the same models on data to 28 November 2026. Where a script prints "run 11", read "this run". A few scripts print beside it the values of run 10, the run before, when its files are present (see [docs/article-map.md](docs/article-map.md)) |
+| item 77, item 67f, item 47, laptop trial (in printed output) | Numbered requests in the authors' working notes, and their own tests before the full run. Each script is described by what it computes |
 | MA, `malert` | Mosquito Alert |
 | ST, `sts` | Smart traps |
 | BG | BG-Sentinel adult mosquito traps |
@@ -108,9 +107,16 @@ The code is released under the GNU General Public License, version 3 (see `LICEN
 
 If you use it, please cite the article and this code:
 
-Palmer, J.R.B. (2026). Replication code for "Nowcasting, Hindcasting, and Forecasting Urban Vector Mosquitoes for Public Health Decision-Making" (version 1.0.0). Zenodo. https://doi.org/10.5281/zenodo.24609858
+Palmer, J.R.B. (2026). Replication code for "Nowcasting, Hindcasting, and Forecasting Urban Vector Mosquitoes for Public Health Decision-Making" (version 1.1.0). Zenodo. https://doi.org/10.5281/zenodo.24609857
+
+That DOI always leads to the latest version. The article cites version 1.0.0, https://doi.org/10.5281/zenodo.24609858.
 
 `CITATION.cff` has both.
+
+## Versions
+
+- 1.1.0 (December 2026). Nine scripts have new names that say what they compute, and so do the files they write. The comments that described only some of a function's arguments now describe all of them. The code that computes the results is unchanged. The release notes list the old and new names.
+- 1.0.0 (December 2026). The code as cited in the article.
 
 ## Contact
 

@@ -187,6 +187,11 @@ detection_seasons <- function(sts_hourly, bg_raw_combined, mosquito_alert_data, 
 #' detection-rule season (dots), the earliest/latest of them (red) and the article's season (black dashed).
 #' @param citywide_series predictions_ma_bg_citywide_ts (date, bg_count_mean, bg_count_ci90ll, bg_count_ci90ul).
 #' @param boundaries season_boundaries_series() output (its `observed` table gives the dashed lines).
+#' @param sts_hourly,bg_raw_combined,mosquito_alert_data The records of the three sources, passed to
+#'   detection_seasons(): hourly smart-trap catches, BG collections and Mosquito Alert reports.
+#' @param path_to_article_plots Output directory (the file name is pasted onto it).
+#' @param file Output filename.
+#' @param ma_k Presence days in 14 that make a Mosquito Alert detection season (detection_seasons()).
 make_detections_vs_predictions_fig <- function(citywide_series, boundaries, sts_hourly, bg_raw_combined, mosquito_alert_data,
                                                path_to_article_plots, file = "detections_vs_predictions.png", ma_k = 2L) {
   doy <- function(d) as.Date(paste0("2001-", format(as.Date(d), "%m-%d")))

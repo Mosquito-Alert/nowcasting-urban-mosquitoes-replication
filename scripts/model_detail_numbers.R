@@ -9,7 +9,7 @@
 #   (d) where the prediction cap binds. The store holds the share of posterior draws above the cap per lattice
 #       point for the whole year (averaged over the year's days) and per date over all points, not per hexagon
 #       for June to October. This part prints the whole-year shares for the top 1% of hexagons and the
-#       citywide June-October share; scripts/clamp_top1pct_junoct_run11.R computes the June-October shares
+#       citywide June-October share; scripts/clamp_share_top_hexagons.R computes the June-October shares
 #       of the top hexagons;
 #   (e) the count model without zero inflation (target bg_eta_cmp_nozi, one of the models in the comparison of
 #       count models): the December-March mean, predicted over observed, in-sample (trap-year intercepts
@@ -22,15 +22,15 @@
 # folder they print the present run alone. It only reads: nothing is built and nothing is refit.
 #
 # Run from the project root:
-#   Rscript scripts/item77_quick_run11.R
+#   Rscript scripts/model_detail_numbers.R
 #
-# Writes notes/item77_quick_run11.md and notes/item77_quick_run11.csv, and prints the first.
+# Writes notes/model_detail_numbers.md and notes/model_detail_numbers.csv, and prints the first.
 suppressMessages({library(targets); library(data.table); library(brms)})
 S11 <- "_targets"; S10 <- "_targets_run10"
 runs <- if (dir.exists(S10)) list(c("11", S11), c("10", S10)) else list(c("11", S11))
 rows <- list(); add <- function(item, quantity, run, value) rows[[length(rows) + 1L]] <<- data.table(item = item, quantity = quantity, run = run, value = as.character(value))
 md <- c(if (length(runs) > 1L) "# Item 77 (c), (d), (e), (i): run 11 beside run 10" else "# Item 77 (c), (d), (e), (i): run 11", "",
-        sprintf("Generated %s by `scripts/item77_quick_run11.R` at %s; %s, read only.", format(Sys.time(), "%F %T"),
+        sprintf("Generated %s by `scripts/model_detail_numbers.R` at %s; %s, read only.", format(Sys.time(), "%F %T"),
                 system("git log --oneline -1 | cut -c1-60", intern = TRUE),
                 if (length(runs) > 1L) sprintf("stores `%s` (run 11) and `%s` (run 10)", S11, S10) else sprintf("store `%s` (run 11); no store `%s` here, so run 10 is not printed beside it", S11, S10)), "")
 
@@ -76,7 +76,7 @@ clamp_top <- function(store) rbindlist(lapply(2018:2025, function(y) {
              city_frac_of_above_cap_in_junoct = sum(jo$share_clamped_hi * jo$n_points) / sum(bd$share_clamped_hi * bd$n_points), days = yp$n_dates[1], junoct_days = nrow(jo))
 }))
 md <- c(md, "## (d) Where the cap binds: top 1% of hexagons", "",
-        "NOT IN THE STORE AS ASKED: the store holds the clamp share per lattice point for the whole year (the share of posterior draws above the cap, averaged over the year's days; `bg_year_preds_y*`) and per date over all lattice points (their `clamp_by_date` attribute), not per hexagon for June to October. The June-October shares asked for were therefore recomputed outside the store for run 11: notes/clamp_top1pct_junoct_run11.md (scripts/clamp_top1pct_junoct_run11.R). What the stores hold, for reference and for run 10: the top 1% of the 878 lattice hexagons by whole-year mean, their whole-year share of point-day draws above the cap, the citywide shares, and the share of the city's above-cap point-day draws that fall in June to October.", "")
+        "NOT IN THE STORE AS ASKED: the store holds the clamp share per lattice point for the whole year (the share of posterior draws above the cap, averaged over the year's days; `bg_year_preds_y*`) and per date over all lattice points (their `clamp_by_date` attribute), not per hexagon for June to October. The June-October shares asked for were therefore recomputed outside the store for run 11: notes/clamp_share_top_hexagons.md (scripts/clamp_share_top_hexagons.R). What the stores hold, for reference and for run 10: the top 1% of the 878 lattice hexagons by whole-year mean, their whole-year share of point-day draws above the cap, the citywide shares, and the share of the city's above-cap point-day draws that fall in June to October.", "")
 for (r in runs) {
   ct <- clamp_top(r[2])
   md <- c(md, sprintf("Run %s:", r[1]), "", "| year | hexagons (top 1%) | top: mean per trap-day | top: share above cap, whole year | top: either side, whole year | city: above cap, whole year | city: above cap, Jun-Oct | city: share of above-cap draws in Jun-Oct |",
@@ -88,7 +88,7 @@ for (r in runs) {
 
 ## (e) the count model without zero inflation -------------------------------------------------------------------------
 # The rows of the fit are matched to bg_model_data, which gives their dates and so their season (the same
-# matching as in scripts/run11_zero_check.R). 1,000 draws, seed 1.
+# matching as in scripts/bg_zero_check.R). 1,000 draws, seed 1.
 fz <- tar_read(bg_eta_cmp_nozi); bmd <- as.data.table(tar_read(bg_model_data)); sc <- attr(fz, "bg_ma_model_scalers"); fd <- as.data.table(fz$data)
 bd <- copy(bmd); bd[, eff_z := (trapping_effort - sc$trapping_effort$mean) / sc$trapping_effort$sd]; bd[, eta_z := (mean_ma_mean_eta - sc$mean_ma_eta$mean) / sc$mean_ma_eta$sd]
 bd[, key := paste(trap_year, females, round(eff_z, 6), round(eta_z, 6))]; fd[, key := paste(trap_year, females, round(trapping_effort_z, 6), round(mean_ma_eta_z, 6))]
@@ -125,4 +125,4 @@ for (r in runs) {
   for (i in seq_len(nrow(tb))) { add("i", sprintf("%d cell-years entirely below zero", tb$year[i]), r[1], tb$below[i]); add("i", sprintf("%d cell-years entirely above zero", tb$year[i]), r[1], tb$above[i]) }
 }
 
-writeLines(md, "notes/item77_quick_run11.md"); fwrite(rbindlist(rows), "notes/item77_quick_run11.csv"); cat(md, sep = "\n"); cat("wrote notes/item77_quick_run11.md and .csv\n")
+writeLines(md, "notes/model_detail_numbers.md"); fwrite(rbindlist(rows), "notes/model_detail_numbers.csv"); cat(md, sep = "\n"); cat("wrote notes/model_detail_numbers.md and .csv\n")

@@ -16,6 +16,13 @@
 #' showing how much of the end-of-season picture is already visible early.
 #'
 #' @param riskzone_snapshots list from make_riskzone_snapshots() (year, label, cp).
+#' @param car_grid The hexagon grid (sf).
+#' @param barri_polys Neighbourhood polygons (sf); the outline drawn is their union.
+#' @param path_to_article_plots Output directory (the file name is pasted onto it).
+#' @param year The target year.
+#' @param top_pct Quantile of the predicted probability above which a cell is highlighted (0.90: the
+#'   top 10%).
+#' @param file Output filename.
 #' @return path to the saved PNG.
 make_riskzone_progression_fig <- function(riskzone_snapshots, car_grid, barri_polys,
                                           path_to_article_plots, year = 2025,

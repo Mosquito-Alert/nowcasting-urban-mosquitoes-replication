@@ -196,6 +196,9 @@ st_level_scale_draws <- function(st_model, year, n, seed = 1L) {
 #' @param ndraws_ma Fixed-effect draws stored with the presence model.
 #' @param nchains,threads_per_chain,iter,ncores Sampler settings of the count model, and the
 #'   cores used for its predictor at the trap sites.
+#' @param with_bg Fit the count model too (FALSE: stop after the presence model).
+#' @param seed Seed of INLA's posterior sampler, for the presence model's draws and for the training
+#'   data of the count model.
 #' @return list(issue_date, st, st_signal, ma, bg, info). NULL when there is no smart-trap
 #'   model for the date or fewer than two years of reports before it; `bg` is NULL when fewer
 #'   than 100 collections precede the date.

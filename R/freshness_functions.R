@@ -171,6 +171,7 @@ check_data_freshness <- function(end_date,
 #'
 #' @param x The checkpoint object.
 #' @param dep_targets Names of the store objects it was built from.
+#' @param store Folder of the store's objects, whose modification times are compared.
 #' @return `x` with a "built_from" attribute (time + per-dependency mtimes).
 record_checkpoint_deps <- function(x, dep_targets, store = "_targets/objects") {
   mt <- file.mtime(file.path(store, dep_targets)); names(mt) <- dep_targets

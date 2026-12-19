@@ -3,7 +3,7 @@
 # The BG count model off-season: zero-inflated and hurdle candidates, in plug-in form
 # ----------------------------------------------------------------------------
 # Produces the comparison of alternative forms of the count model's zero part. Run through
-# scripts/bg_offseason_run11_extras.R, it gives the numbers the article quotes on hurdle forms and on the
+# scripts/bg_hurdle_and_split_models.R, it gives the numbers the article quotes on hurdle forms and on the
 # split of the Mosquito Alert predictor into its temporal and spatial parts.
 #
 # A negative binomial count model with no zero part predicts too few zero catches off-season (94% of the
@@ -65,7 +65,7 @@
 #   BG_OFFSEASON_ITER       iterations per chain (default 2000). At exactly 2000, P0 is not fit here
 #                           when the store holds bg_eta_cmp_plugin: that fit is used as P0. In
 #                           _targets.R that target has a zero-inflation part, which P0 as specified
-#                           here has not. scripts/bg_offseason_run11_extras.R sets 4000, and so fits P0
+#                           here has not. scripts/bg_hurdle_and_split_models.R sets 4000, and so fits P0
 #                           as specified.
 #   BG_OFFSEASON_ONLY       a subset of the candidates, separated by commas (default: all). P0 is always
 #                           kept, and the names of the output files then carry the subset.

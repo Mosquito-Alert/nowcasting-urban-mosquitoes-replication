@@ -12,11 +12,11 @@
 # and builds no target.
 #
 # Run from the project root:
-#   Rscript scripts/barri_reordering_unclamped_run11.R
+#   Rscript scripts/barri_ranks_without_cap.R
 # Environment variable: BARRI_NDRAWS, the number of posterior draws (default 250). The prediction runs on one
 # core, and the script prints the hours it took.
 #
-# Writes notes/barri_reordering_unclamped_run11.csv and notes/barri_reordering_unclamped_run11.md.
+# Writes notes/barri_ranks_without_cap.csv and notes/barri_ranks_without_cap.md.
 suppressMessages({library(targets); library(data.table); tar_source()})
 targets::tar_load_globals()   # the pipeline's packages (tibble, dplyr, RcppRoll, ...): pipeline functions call them without a namespace prefix
 say <- function(...) message(sprintf("[%s] ", format(Sys.time(), "%H:%M:%S")), sprintf(...))
@@ -36,12 +36,12 @@ cl <- s[m %in% 6:10 & year %in% 2024:2025, .(jun_oct_mean_clamped = mean(bg_coun
 bk <- as.data.table(tar_read(barri_key)); bk[, BARRI := as.character(BARRI)]
 res <- merge(cl, un, by = c("BARRI", "year"))[order(year, BARRI)]; res[, barri := bk$NOM[match(BARRI, bk$BARRI)]]
 res[, rank_clamped := frank(-jun_oct_mean_clamped), by = year]; res[, rank_unclamped := frank(-jun_oct_mean_unclamped), by = year]; res[, ratio := jun_oct_mean_unclamped / jun_oct_mean_clamped]
-print(res, digits = 3); fwrite(res, "notes/barri_reordering_unclamped_run11.csv")
+print(res, digits = 3); fwrite(res, "notes/barri_ranks_without_cap.csv")
 f2 <- function(x) formatC(x, digits = 2, format = "f")
 md <- c("", "## (iv b) Jun-Oct means WITHOUT the clamp (clamp attribute stripped; same points, draws and windows as the barris branch)", "",
   "| barri | year | clamped mean [rank] | unclamped mean (envelope) [rank] | unclamped / clamped |", "|---|---|---|---|---|",
   sprintf("| %s (%s) | %d | %s [%d] | %s (%s-%s) [%d] | %s |", res$barri, res$BARRI, res$year, f2(res$jun_oct_mean_clamped), as.integer(res$rank_clamped), f2(res$jun_oct_mean_unclamped), f2(res$lo_env_unclamped), f2(res$hi_env_unclamped), as.integer(res$rank_unclamped), f2(res$ratio)), "",
   sprintf("Ranks %s between the clamped and unclamped means in 2024 and 2025.", if (all(res$rank_clamped == res$rank_unclamped)) "are identical" else "DIFFER"))
 writeLines(c("# Item 77(b): the three article neighbourhoods without the prediction cap (run 11)",
-             paste0("Generated ", format(Sys.time(), "%F %T"), " by `scripts/barri_reordering_unclamped_run11.R`; store `", tar_config_get("store"), "`; ndraws ", ND, "."), md),
-           "notes/barri_reordering_unclamped_run11.md"); say("wrote notes/barri_reordering_unclamped_run11.md")
+             paste0("Generated ", format(Sys.time(), "%F %T"), " by `scripts/barri_ranks_without_cap.R`; store `", tar_config_get("store"), "`; ndraws ", ND, "."), md),
+           "notes/barri_ranks_without_cap.md"); say("wrote notes/barri_ranks_without_cap.md")

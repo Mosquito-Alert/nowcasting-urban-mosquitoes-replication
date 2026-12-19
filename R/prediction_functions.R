@@ -372,6 +372,11 @@ make_sts_hourly_pred_grid_from_era5 <- function(
 #' @param seed Random seed used by brms when drawing posterior samples.
 #' @param re_formula Random-effects formula passed to brms prediction.
 #'   Use `NA` to ignore all group-level effects.
+#' @param include_predictive Also summarise posterior predictive draws of the daily series (brms
+#'   model only): their quantiles `predictive_probs`, in the columns ending in `_pp_q05` and so on.
+#' @param predictive_probs Quantiles of the posterior predictive draws.
+#' @param level_year Passed on when `fit` is the INLA smart-trap model: for a model with a citywide
+#'   year level, the year whose level is used.
 #'
 #' @return Tibble with one row per date and columns:
 #'   - date
@@ -1027,6 +1032,10 @@ BG_LATENT_ETA_SD_Z <- 1e-6
 #' @param draw_ids,ndraws Posterior draws to use. `draw_ids` is required for
 #'   alignment when `eta_draws` is supplied; it is derived from `ndraws` if not
 #'   given.
+#' @param re_formula,allow_new_levels Passed to brms::posterior_epred().
+#' @param prepared TRUE when `newdata` has already been through prepare_newdata_for_bg_model().
+#' @param eta_clamp_prob The prediction cap: the quantile of the training eta at which the predictor
+#'   is capped, in (0.5, 1]; NULL takes the model's own, and a model without one is not capped.
 #' @return ndraws x nrow(newdata) matrix of expected counts.
 bg_epred_latent_eta <- function(bg_ma_model, newdata, eta_draws = NULL,
                                 draw_ids = NULL, ndraws = NULL,
@@ -1232,7 +1241,9 @@ summarise_draws_by_group <- function(draw_dt, group, probs = c(0.025, 0.975), pr
 #' model over that collection's trapping window, producing the eta / eta_sd
 #' columns the BG model is then fitted on.
 #'
-#' @inheritParams make_bg_ma_pred_data_full_year
+#' @param bg BG collections, one row per collection, with the trap and its trapping window.
+#' @param sts_hourly_citywide_daily_preds Daily citywide smart-trap signal, joined to the days of each
+#'   window by date (NULL: none).
 #' @param M10 Fitted Mosquito Alert model used for posterior predictions
 #' @param sts_daily_preds_agg Aggregated smart trap predictions
 #' @param inla_seed Seed for INLA's posterior sampler when the MA model is an
@@ -1240,6 +1251,10 @@ summarise_draws_by_group <- function(draw_dt, group, probs = c(0.025, 0.975), pr
 #'   would leave these draws -- and therefore the BG model's training data --
 #'   different on every run. Passing a seed forces serial sampling, which INLA
 #'   warns about; the warning is suppressed. NULL leaves the sampler unseeded.
+#' @param fixed_asdm_se Mosquito Alert sampling effort at which the presence model is predicted (NULL:
+#'   its median in the model's data, or 0.5).
+#' @param ndraws Posterior draws.
+#' @param ncores Cores (NULL: a variable `ncores` of the calling environment, else 1).
 #' @return Tibble summarising MA expectations and probabilities per BG trap observation
 make_ma_bg_preds_sds = function(
     bg,
@@ -1718,7 +1733,19 @@ make_bg_year_preds_one_year = function(this_year,
 #' Predict MA and BG trajectories for several barris on a single date
 #' @param these_barris Character vector of barri IDs to summarise
 #' @param this_date Date of interest
-#' @inheritParams predict_ma_bg_dates_barri
+#' @param M10 The Mosquito Alert (presence) model.
+#' @param bg_ma_model The BG trap (count) model.
+#' @param these_pred_points Prediction points (of the lattice) with their covariates.
+#' @param sts_hourly_citywide_daily_preds_predictive Daily citywide smart-trap signal, the covariate of
+#'   both models, joined by date.
+#' @param sts_daily_preds_agg An older daily smart-trap series (`st_imp`), used only when
+#'   `sts_hourly_citywide_daily_preds_predictive` is NULL; with neither, the signal is set to 1.
+#' @param MA_daily_total Daily totals of Mosquito Alert reports (date, MA_total); their sum over the
+#'   window gives `MA_total_7d`, which is 0 when this is NULL.
+#' @param ndraws Posterior draws.
+#' @param ncores Cores for the chunked predictions.
+#' @param window_days Length in days of the prediction window that ends on the date.
+#' @param this_chunksize Prediction points per chunk (chunkified_predictions()).
 #' @return Tibble with MA and BG summaries by barri for the specified window
 predict_ma_bg_date_barris = function(M10,
                                      bg_ma_model,
@@ -2120,6 +2147,8 @@ these_pred_points$point_id = 1:nrow(these_pred_points)
 #' averaged over silently and never set to zero, which would drive the zero-inflation part of the
 #' count model to one.
 #' @param dates_tbl tibble(date, st_hr_total_pp, ...) for the window, signal left-joined by date.
+#' @param this_date The date predicted (named in the error message).
+#' @param what What is predicted (named in the error message).
 #' @return `dates_tbl` restricted to the days with a finite signal.
 .window_days_in_signal_record <- function(dates_tbl, this_date, what = "prediction") {
   if (!"st_hr_total_pp" %in% names(dates_tbl)) return(dates_tbl)          # inputs without a signal table

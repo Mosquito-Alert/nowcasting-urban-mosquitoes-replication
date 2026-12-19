@@ -13,10 +13,10 @@
 # which is part of the repository. It only reads the store.
 #
 # Run from the project root:
-#   Rscript scripts/gate_municipal_mean_run11.R
+#   Rscript scripts/cells_above_municipal_mean.R
 # It prints the minutes that the 1,000 draws took.
 #
-# Writes notes/gate_municipal_mean_run11.csv, one row per municipal cell.
+# Writes notes/cells_above_municipal_mean.csv, one row per municipal cell.
 suppressMessages({library(targets); library(data.table); tar_source()}); options(width = 200)
 ma <- tar_read(MA_MODEL_MAIN); meta <- ma$meta; N <- length(meta$all_ids); muni <- as.character(unique(ma$citywide_pred$grid_ID))
 cat("lattice nodes", N, "; municipal cells", length(muni), "\n")
@@ -32,8 +32,8 @@ above <- sum(lo > 0); below <- sum(hi < 0); cat("credibly above the municipal me
 lo0 <- apply(Mm, 1, quantile, 0.05); cat("same draws, against zero (lattice mean):", sum(lo0 > 0), "\n")
 cat("overlap: above-municipal-mean cells that are also locally elevated (marginal rule):", sum(names(lo)[lo > 0] %in% scm$grid_ID[scm$static_cred]), "\n")
 out <- data.table(grid_ID = names(lo), above_municipal_mean = lo > 0, below_municipal_mean = hi < 0, diff_mean = rowMeans(Dm), diff_lo = lo, diff_hi = hi)
-fwrite(out, "notes/gate_municipal_mean_run11.csv")
+fwrite(out, "notes/cells_above_municipal_mean.csv")
 r10 <- fread("notes/gate_municipal_mean_run10.csv", colClasses = list(character = "grid_ID"))
 cat("run 10 file: above", sum(r10$above_municipal_mean), "below", sum(r10$below_municipal_mean), "; cells above in both runs:",
     length(intersect(r10[above_municipal_mean == TRUE, grid_ID], out[above_municipal_mean == TRUE, grid_ID])), "\n")
-cat("wrote notes/gate_municipal_mean_run11.csv\n")
+cat("wrote notes/cells_above_municipal_mean.csv\n")

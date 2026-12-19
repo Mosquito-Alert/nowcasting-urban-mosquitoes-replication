@@ -13,10 +13,10 @@
 # zero-inflated negative binomial model with the smart-trap signal in its zero-inflation part.
 #
 # Run from the project root:
-#   Rscript scripts/run11_zero_check.R
+#   Rscript scripts/bg_zero_check.R
 #
-# Writes notes/run11_zero_check.md (all the tables), notes/run11_zero_ppc.csv (the groups) and
-# notes/run11_calibration_by_year.csv.
+# Writes notes/bg_zero_check.md (all the tables), notes/bg_zero_ppc.csv (the groups) and
+# notes/bg_calibration_by_year.csv.
 suppressMessages({library(targets); library(data.table); library(brms); library(posterior); tar_source()})
 fit <- tar_read(BG_MODEL_MAIN); bmd <- as.data.table(tar_read(bg_model_data))
 stopifnot(bg_model_has_zi_signal(fit), fit$family$family == "zero_inflated_negbinomial")
@@ -44,5 +44,5 @@ md <- c("## Zero check and mean catch on the run-11 production fit (in-sample po
   "## Calibration by year (population level, own effort)", "", "| year | collections | traps | observed mean | predicted mean | ratio |", "|---|---|---|---|---|---|",
   sprintf("| %d | %d | %d | %s | %s | %s |", cal$year, cal$collections, cal$traps, f1(cal$obs_mean), f1(cal$pred_mean), f3(cal$ratio)), "",
   "## Clamp table", "", paste(capture.output(print(as.data.frame(cl))), collapse = "\n"), "", "## Conditional-effect anchors (25%, 50%)", "", paste(capture.output(print(as.data.frame(ce))), collapse = "\n"))
-writeLines(md, "notes/run11_zero_check.md"); fwrite(chk, "notes/run11_zero_ppc.csv"); fwrite(cal, "notes/run11_calibration_by_year.csv")
-cat("wrote notes/run11_zero_check.md\n"); print(chk[, .(group, n, zero_obs = round(zero_obs, 3), zero_pred = round(zero_pred, 3), ratio_insample = round(mean_ratio_insample, 2), ratio_pop = round(ratio_pop, 2))])
+writeLines(md, "notes/bg_zero_check.md"); fwrite(chk, "notes/bg_zero_ppc.csv"); fwrite(cal, "notes/bg_calibration_by_year.csv")
+cat("wrote notes/bg_zero_check.md\n"); print(chk[, .(group, n, zero_obs = round(zero_obs, 3), zero_pred = round(zero_pred, 3), ratio_insample = round(mean_ratio_insample, 2), ratio_pop = round(ratio_pop, 2))])

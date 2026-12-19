@@ -14,7 +14,7 @@
 # its own: one whose input is missing prints "SECTION ERROR" with the reason, and the script carries on.
 #
 # Run from the project root, with the run as the one argument:
-#   Rscript scripts/run11_article_numbers.R 11 > run11_numbers_11.out
+#   Rscript scripts/article_numbers.R 11 > article_numbers.out
 # 11 is the run behind the article: the store _targets, notes/ as they stand and the evaluation files as the
 # two scripts write them. The argument 10 prints the same numbers, by the same code, for the authors' earlier
 # run, so that every number can be read beside its earlier value. It reads material that is not part of the
@@ -22,9 +22,9 @@
 # named *_run10.Rds. Sections 17 and 18 run with 11 only and compare the two runs; they need the second
 # store too (section 18 also the earlier backtest file), and without them each prints its error.
 #
-# Writes, with 11: notes/run11_trap_year_intercepts.csv (section 5), notes/run11_surfaces_vs_run10.csv and
-# notes/run11_signal_by_year.csv (section 17), and notes/run11_year_effects.csv,
-# notes/run11_variance_components.csv and notes/run11_timing_errors.csv, each with both runs (section 18).
+# Writes, with 11: notes/st_trap_year_intercepts.csv (section 5), notes/surfaces_vs_run10.csv and
+# notes/st_signal_by_year.csv (section 17), and notes/year_effects.csv,
+# notes/variance_components.csv and notes/forecast_timing_errors.csv, each with both runs (section 18).
 suppressMessages({library(targets); library(data.table); library(brms); library(posterior); tar_source()})
 options(width = 200, datatable.print.nrows = 200)
 # The helpers that switch between the two runs:
@@ -102,7 +102,7 @@ try_sec("5 smart-trap model and the citywide signal", {
   ty <- st$meta$trap_year_ri
   if (!is.null(ty)) { ty <- as.data.table(ty); cat("device-by-year intercepts:", nrow(ty), "over", uniqueN(ty$trap_ID), "devices; sd of the posterior means", round(sd(ty$mean), 3), "\n"); print(ty[, lapply(.SD, function(x) if (is.numeric(x)) round(x, 3) else x)])
     hrs <- as.data.table(st$fit$.args$data)[, .(trap_hours = .N, females = sum(aedes_female)), by = .(trap_ID = as.character(trap_ID), year = year(as.Date(.date)))]
-    out <- merge(ty, hrs, by = c("trap_ID", "year"), all.x = TRUE)[order(trap_ID, year)]; fwrite(out, "notes/run11_trap_year_intercepts.csv"); cat("wrote notes/run11_trap_year_intercepts.csv (", nrow(out), "rows)\n")
+    out <- merge(ty, hrs, by = c("trap_ID", "year"), all.x = TRUE)[order(trap_ID, year)]; fwrite(out, "notes/st_trap_year_intercepts.csv"); cat("wrote notes/st_trap_year_intercepts.csv (", nrow(out), "rows)\n")
     cat("by year: n devices, mean of the intercepts:\n"); print(out[, .(devices = .N, mean = round(mean(mean), 3), trap_hours = sum(trap_hours)), by = year][order(year)]) }
   sg <- as.data.table(extract_st_citywide_daily_covs(as.data.table(rd("sts_hourly_citywide_daily_preds_predictive_full_2018_2025")))); sg[, date := as.Date(date)]; sg[, `:=`(year = year(date), md = format(date, "%m-%d"))]
   sy <- sg[, .(annual_mean = round(mean(st_hr_total_pp), 3), jun_oct = round(mean(st_hr_total_pp[md >= "06-01" & md <= "10-31"]), 3), peak = round(max(st_hr_total_pp), 2), peak_date = format(date[which.max(st_hr_total_pp)]), days = .N), by = year][order(year)]
@@ -218,12 +218,12 @@ if (RUN == 11L) {
                 spearman_presence = cor(ma_prob_year_mean_10, ma_prob_year_mean_11, method = "spearman"),
                 top_decile_kept = mean(bg_count_day_mean_11[bg_count_day_mean_10 >= quantile(bg_count_day_mean_10, .9)] >= quantile(bg_count_day_mean_11, .9)),
                 mean_10 = mean(bg_count_day_mean_10), mean_11 = mean(bg_count_day_mean_11), median_ratio_11_over_10 = median(bg_count_day_mean_11 / bg_count_day_mean_10)), by = year][order(year)]
-    print(sv[, lapply(.SD, function(x) if (is.double(x)) round(x, 4) else x)]); fwrite(sv, "notes/run11_surfaces_vs_run10.csv"); cat("wrote notes/run11_surfaces_vs_run10.csv\n")
+    print(sv[, lapply(.SD, function(x) if (is.double(x)) round(x, 4) else x)]); fwrite(sv, "notes/surfaces_vs_run10.csv"); cat("wrote notes/surfaces_vs_run10.csv\n")
     s10 <- as.data.table(extract_st_citywide_daily_covs(as.data.table(rd("sts_hourly_citywide_daily_preds_predictive_full_2018_2025", "_targets_run10"))))[, .(date = as.Date(date), s10 = st_hr_total_pp)]
     sm <- merge(s10, sig, by = "date"); sm[, year := year(date)]
     cat(sprintf("citywide daily signal, run 11 against run 10: Pearson %.4f, of logs %.4f over %d days; within year (logs): %s\n", cor(sm$s10, sm$st_hr_total_pp), cor(log(sm$s10), log(sm$st_hr_total_pp)), nrow(sm),
                 paste(sprintf("%d:%.4f", sm[, .(r = cor(log(s10), log(st_hr_total_pp))), by = year][order(year)]$year, sm[, .(r = cor(log(s10), log(st_hr_total_pp))), by = year][order(year)]$r), collapse = " ")))
-    sy10 <- sm[, .(jun_oct_10 = round(mean(s10[format(date, "%m-%d") >= "06-01" & format(date, "%m-%d") <= "10-31"]), 3)), by = year]; so <- merge(sig_y, sy10, by = "year", all.x = TRUE); fwrite(so, "notes/run11_signal_by_year.csv"); print(so)
+    sy10 <- sm[, .(jun_oct_10 = round(mean(s10[format(date, "%m-%d") >= "06-01" & format(date, "%m-%d") <= "10-31"]), 3)), by = year]; so <- merge(sig_y, sy10, by = "year", all.x = TRUE); fwrite(so, "notes/st_signal_by_year.csv"); print(so)
     c10 <- as.data.table(rd("predictions_ma_bg_citywide_ts", "_targets_run10"))[, .(date = as.Date(date), c10 = bg_count_mean)]; cm <- merge(c10, cw[, .(date, c11 = bg_count_mean)], by = "date"); cm[, year := year(date)]
     cat(sprintf("citywide count series, run 11 against run 10: Pearson %.4f; within year: %s\n", cor(cm$c10, cm$c11), paste(sprintf("%d:%.3f", cm[, .(r = cor(c10, c11)), by = year][order(year)]$year, cm[, .(r = cor(c10, c11)), by = year][order(year)]$r), collapse = " ")))
     m10 <- rd("MA_MODEL_MAIN", "_targets_run10"); m11 <- rd("MA_MODEL_MAIN"); N <- length(m11$meta$all_ids)
@@ -237,12 +237,12 @@ if (RUN == 11L) {
   try_sec("18 files for the article: year effects, variance components (both runs), timing errors (both runs)", {
     r10 <- new.env(); m10 <- rd("MA_MODEL_MAIN", "_targets_run10"); s10 <- rd("ST_MODEL_MAIN", "_targets_run10")
     ye10 <- data.table(run = 10L, year = m10$meta$ylab, mean = m10$fit$summary.random$yr1$mean, sd = m10$fit$summary.random$yr1$sd, lo = m10$fit$summary.random$yr1$`0.025quant`, hi = m10$fit$summary.random$yr1$`0.975quant`)
-    fwrite(rbind(ye_ma, ye10), "notes/run11_year_effects.csv"); cat("wrote notes/run11_year_effects.csv\n")
+    fwrite(rbind(ye_ma, ye10), "notes/year_effects.csv"); cat("wrote notes/year_effects.csv\n")
     h <- m10$fit$summary.hyperpar; v10m <- rbindlist(list(sd_of(h, "Precision for node1"), sd_of(h, "Precision for kidx"), sd_of(h, "Precision for code_2018"), sd_of(h, "Precision for yr1")))[, `:=`(model = "presence", run = 10L)]
     h <- s10$fit$summary.hyperpar; v10s <- rbindlist(list(sd_of(h, "Precision for trap_idx"), sd_of(h, "Precision for ty_idx"), sd_of(h, "Precision for yr_idx"), sd_of(h, "Precision for woy"), sd_of(h, "Precision for temp_grp"), sd_of(h, "Precision for zt_grp")))[, `:=`(model = "smart-trap", run = 10L)]
-    vc <- rbind(vc_st, v10s, vc_ma, v10m)[order(model, term, run)]; fwrite(vc, "notes/run11_variance_components.csv"); print(vc[, lapply(.SD, function(x) if (is.double(x)) round(x, 3) else x)]); cat("wrote notes/run11_variance_components.csv\n")
+    vc <- rbind(vc_st, v10s, vc_ma, v10m)[order(model, term, run)]; fwrite(vc, "notes/variance_components.csv"); print(vc[, lapply(.SD, function(x) if (is.double(x)) round(x, 3) else x)]); cat("wrote notes/variance_components.csv\n")
     f10 <- readRDS("data/seasonal/forecast_vs_best_estimate_run10.Rds"); e10 <- backtest_forecast_errors(f10, amp_frac = 0.10, smooth_days = 28L, gap_days = 14L, horizon_days = 180L); t10 <- as.data.table(e10$timing)[, run := 10L]
-    fwrite(rbind(timing, t10, fill = TRUE), "notes/run11_timing_errors.csv"); cat("wrote notes/run11_timing_errors.csv (", nrow(timing) + nrow(t10), "rows)\n")
+    fwrite(rbind(timing, t10, fill = TRUE), "notes/forecast_timing_errors.csv"); cat("wrote notes/forecast_timing_errors.csv (", nrow(timing) + nrow(t10), "rows)\n")
   })
 }
 cat("\nEND run", RUN, format(Sys.time(), "%F %T"), "\n")

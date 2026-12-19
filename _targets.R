@@ -2082,7 +2082,7 @@ tar_target(
 
 ### MA_MODEL_GRID_RI: the alternative model with grid-cell-by-year intercepts ####
 # Read by grid_ri_boxplots, the supplementary figure of its grid-cell intercepts by year, which shows why
-# the article's model keeps each cell's effect constant over time, and by scripts/item77_quick_run11.R for
+# the article's model keeps each cell's effect constant over time, and by scripts/model_detail_numbers.R for
 # the numbers quoted about that figure.
 tar_target(
   name = MA_MODEL_GRID_RI,

@@ -175,6 +175,7 @@ reconstruct_seasonal_hourly <- function(seasonal_daily, shape) {
 #'   evaluated (default: its training mean).
 #' @param persist_st_level Applies only to a smart-trap model object with a
 #'   citywide year level (see the comment in the body).
+#' @param seed Seed of the random draws (R's generator and INLA's posterior sampler).
 #' @return list(per_member, combined). `per_member`: data.table(number, date,
 #'   ma_prob, st_hr_total_pp), the posterior mean probability and the signal of
 #'   each member on each forecast day. `combined`: data.table(date, med, lo, hi,
@@ -334,6 +335,7 @@ seasonal_forecast_st_signal <- function(seasonal_daily, era5_bcn_hourly, st_mode
 #' @param ndraws Posterior draws, drawn once and used for every prediction.
 #' @param season_months Months to which the scored records are restricted
 #'   (NULL: no restriction).
+#' @param seed Seed of the random draws (R's generator and INLA's posterior sampler).
 #' @return list(scores = data.table(source, n, prevalence, auc, elpd_per_obs,
 #'   brier), by_member = the AUC of each member's forecast, preds = the
 #'   predicted probabilities by record).
@@ -463,6 +465,7 @@ make_seasonal_forecast_eval <- function(test_obs, ma_model, forecast_st,
 #'   occurred (target `sts_hourly_citywide_hourly_pred_grid_2018_2025`), on
 #'   which the as-issued signals are predicted; if NULL the grid is rebuilt
 #'   from `era5_bcn_hourly`.
+#' @param seed Seed of the posterior draws of the Mosquito Alert models (INLA's sampler).
 #' @return list(skill, by_member, boundary, preds, fc_curves, obs_curves).
 #'   `skill` and `by_member`: the scores of make_seasonal_forecast_eval() by
 #'   year and issue month. `boundary`: the season dates of the reference and of
@@ -624,6 +627,8 @@ run_seasonal_eval_sweep <- function(years, D, car_grid, W_barri, prediction_poin
 #' @param sweep run_seasonal_eval_sweep() output (uses `$skill`, rows flagged
 #'   `rigorous`).
 #' @param plot_only Return the plot instead of saving it.
+#' @param path_to_article_plots Output directory (the file name is pasted onto it).
+#' @param file Output filename.
 #' @return Path of the saved PNG, or the plot.
 make_seasonal_skill_lead_plot <- function(sweep, path_to_article_plots,
                                           file = "seasonal_skill_vs_lead.png",
@@ -660,6 +665,9 @@ make_seasonal_skill_lead_plot <- function(sweep, path_to_article_plots,
 #' the weather forecast alone.
 #' @param sweep run_seasonal_eval_sweep() output (uses `$preds`).
 #' @param plot_only Return the plot instead of saving it.
+#' @param path_to_article_plots Output directory (the file name is pasted onto it).
+#' @param file Output filename.
+#' @param bin_days Width of the lead bins, in days.
 #' @return Path of the saved PNG, or the plot.
 make_seasonal_skill_by_lead_plot <- function(sweep, path_to_article_plots,
                                              file = "seasonal_skill_by_lead.png",
@@ -742,6 +750,7 @@ make_seasonal_skill_by_lead_plot <- function(sweep, path_to_article_plots,
 #'   citywide year level, and only where no as-issued chain is used.
 #' @param chains_as_issued The as-issued chains of the year's issue dates
 #'   (fit_chains_as_of()), or NULL.
+#' @param seed Seed of the posterior draws of the Mosquito Alert model (INLA's sampler).
 #' @return list(fc_curves, obs_curves). `fc_curves`: by date and issue month,
 #'   the median and the 5% and 95% quantiles across ensemble members of the
 #'   presence curve (fc_med, fc_lo, fc_hi) and the ensemble-median signal
@@ -1023,6 +1032,7 @@ reconstruct_seasonal_hourly_6h <- function(subdaily, minmax_hours) {
 #'
 #' @param prob_daily data.frame with `date` and the value column named by
 #'   `prob_col`.
+#' @param prob_col Name of the value column.
 #' @param amp_frac Fraction of the way from the floor to the peak at which the
 #'   threshold is set.
 #' @param smooth_days Width of the moving average, in days.

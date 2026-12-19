@@ -209,6 +209,7 @@ infer_trap_id_from_client_name <- function(client_name) {
 #' @param doi Zenodo DOI (default: 10.5281/zenodo.5802476).
 #' @param zenodo_filename Name of the file inside the Zenodo record.
 #' @param cache_dir Directory to store downloaded Zenodo files.
+#' @param keep_cols Columns to keep (NULL: all); a column missing from the file is an error.
 #' @param quiet Passed to `download_zenodo()`.
 #'
 #' @return `outfile` (invisibly), for use with `targets` `format = "file"`.

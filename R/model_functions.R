@@ -369,6 +369,12 @@ make_bg_ma_model_nome_offset_shape_ma_total7_nopseudo_eta_cmdstanr = function(bg
 #'   full but with shape~me(eta); nomamod = offseason flag instead of eta; noma =
 #'   effort only).
 #' @param r2_full,r2_nomamod,r2_etaonly,r2_noma `bayes_R2()` matrices/objects.
+#' @param loo_plugin,loo_stonly,loo_nozi Optional `loo` objects of three further models: plugin = the
+#'   local MA probability as a plain covariate (no measurement-error term); stonly = the citywide
+#'   smart-trap signal in place of the MA probability; nozi = the plug-in model without zero inflation.
+#' @param r2_plugin,r2_stonly,r2_nozi Their `bayes_R2()` results.
+#' @param zi TRUE when every model but `nozi` is zero-inflated, with the zero probability following
+#'   the log citywide smart-trap signal (the article's models); it sets the terms and labels of the table.
 #' @return A data.frame ordered best-to-worst by ELPD with columns
 #'   model, terms, elpd_loo, se_elpd_loo, elpd_diff, se_diff, bayes_R2.
 make_bg_eta_model_comparison = function(loo_full, loo_nomamod, loo_etaonly, loo_noma,

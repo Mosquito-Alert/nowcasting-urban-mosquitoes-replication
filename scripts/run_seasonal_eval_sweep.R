@@ -53,7 +53,7 @@ sw <- run_seasonal_eval_sweep(
   st_models_as_issued = st_asof,
   obs_hourly_grid = tar_read(sts_hourly_citywide_hourly_pred_grid_2018_2025))
 
-attr(sw, "tp_ref") <- tp; attr(sw, "as_issued") <- TRUE          # read back by scripts/run11_checks.R
+attr(sw, "tp_ref") <- tp; attr(sw, "as_issued") <- TRUE          # read back by scripts/pipeline_run_checks.R
 # Record when the store objects the sweep was built from were last written, so that the target that reads the
 # file can warn when it is older than the models (guard_checkpoint()).
 sw <- record_checkpoint_deps(sw, c("D_mod_df_M10_sts_hourly_predictive_full", "ST_MODEL_MAIN", "MA_MODEL_MAIN", "st_models_as_issued"))

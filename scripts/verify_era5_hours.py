@@ -10,7 +10,7 @@ differs from the reference (the newest file's). Exit status 1 if anything is
 wrong, so that a launcher can stop before the pipeline is built.
 
 Usage: python scripts/verify_era5_hours.py <first day> <last day>
-       e.g. 2017-12-01 2026-11-28, the window that scripts/run11_checks.R checks
+       e.g. 2017-12-01 2026-11-28, the window that scripts/pipeline_run_checks.R checks
        --months   also print the months needing a re-fetch, one per line
 """
 import sys, collections, calendar

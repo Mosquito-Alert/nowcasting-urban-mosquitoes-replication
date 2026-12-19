@@ -76,6 +76,7 @@ auc_rank <- function(y, p) {
 #'   model and the weather record are given, the smart-trap signal of the
 #'   held-out year is recomputed with `level_year = t - 1` (see the comment in
 #'   the body).
+#' @param seed Seed of the posterior draws (inla_ma_epred()).
 #' @return data.frame, one row per held-out year: the ELPD per observation, the
 #'   AUC and the Brier score of the model, and the ELPD and Brier score of a
 #'   baseline that predicts the training prevalence everywhere.

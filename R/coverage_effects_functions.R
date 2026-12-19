@@ -666,7 +666,7 @@ make_bg_model_main_CEs <- function(bg_ma_model,
   # collections exceed three weeks, so the declining segment beyond about four
   # weeks rests on a handful of points. Refitting without the longest
   # deployments leaves the reported quantities essentially unchanged and moves
-  # the fitted turning point by about a week (scripts/bg_effort_tail_refit_run11.R).
+  # the fitted turning point by about a week (scripts/bg_effort_tail_refit.R).
   # The figure's legend states these caveats.
   te_z_rng <- range(te_z_vals, na.rm = TRUE)
   te_z_grid <- seq(te_z_rng[[1]], te_z_rng[[2]], length.out = 121)

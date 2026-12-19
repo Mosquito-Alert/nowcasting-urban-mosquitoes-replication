@@ -14,10 +14,10 @@
 # is built.
 #
 # Run from the project root:
-#   Rscript scripts/bg_effort_tail_refit_run11.R
+#   Rscript scripts/bg_effort_tail_refit.R
 # It prints the minutes the refit took, its largest R-hat and its number of divergent transitions.
 #
-# Writes notes/bg_effort_tail_refit_run11.csv.
+# Writes notes/bg_effort_tail_refit.csv.
 suppressMessages({library(targets); library(data.table); library(brms); library(posterior); tar_source()})
 nchains <- 4L; threads_per_chain <- 2L   # as in the pipeline's fit (the two are set in _targets.R, not in R/)
 fin <- tar_read(BG_MODEL_MAIN); bd <- as.data.table(tar_read(bg_model_data))
@@ -36,4 +36,4 @@ row <- function(fit, lab) { tp <- turn(fit); fx <- fixef(fit, probs = c(.05, .95
     ce25 = round(ce$median[1], 1), ce25_lo = round(ce$lower[1], 1), ce25_hi = round(ce$upper[1], 1), ce50 = round(ce$median[2], 1), ce50_lo = round(ce$lower[2], 1), ce50_hi = round(ce$upper[2], 1),
     ce_effort_ref_days = round(ce$effort_ref_days[1], 2), bayes_R2 = round(r2[1, "Estimate"], 3), max_rhat = round(max(rhat(fit), na.rm = TRUE), 3)) }
 out <- rbind(row(fin, sprintf("production (all %d, me())", nrow(fin$data))), row(ref, "effort <= 21 days (me() refit)"))
-print(as.data.frame(out)); fwrite(out, "notes/bg_effort_tail_refit_run11.csv"); cat("wrote notes/bg_effort_tail_refit_run11.csv\n")
+print(as.data.frame(out)); fwrite(out, "notes/bg_effort_tail_refit.csv"); cat("wrote notes/bg_effort_tail_refit.csv\n")

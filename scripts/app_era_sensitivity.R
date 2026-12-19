@@ -61,17 +61,17 @@ d0[, dw := lw(m1) - lw(m0)]
 say("# App eras in the presence model: robustness check on the article's inputs")
 say("")
 say("Generated ", format(Sys.time(), "%F %T"), " by `scripts/app_era_sensitivity.R` at ", system("git log --oneline -1 | cut -c1-60", intern = TRUE),
-    "; store `", tar_config_get("store"), "`. Production fit `MA_MODEL_MAIN` (run 11) against the same model with app-era intercepts ",
+    "; store `", tar_config_get("store"), "`. Production fit `MA_MODEL_MAIN` (the article model) against the same model with app-era intercepts ",
     "(`make_ma_model_inla_eras()`, R/app_era_functions.R: coarse eras, own intercept from ", m1$meta$era_min_presences,
     " presences, fixed effects summing to zero by rows, in no prediction). Rows: ", nrow(d0), " (", sum(d0$y), " presences, ", sum(1 - d0$y), " pseudoabsences).")
 say("")
 say("## Fit (WAIC; lower is better; SE of a difference from the pointwise values)")
 dd <- lw(m1) - lw(m0); se <- sqrt(length(dd)) * sd(dd)
-fit_tab <- data.table(model = c("MA_MODEL_MAIN as stored (run 11)", "run-11 specification refitted", "the era copy with era_term = 'none'", "with app-era intercepts"),
+fit_tab <- data.table(model = c("MA_MODEL_MAIN as stored", "article model refitted", "the era copy with era_term = 'none'", "with app-era intercepts"),
                       WAIC = round(c(prod$meta$waic, m0$fit$waic$waic, m0b$fit$waic$waic, m1$fit$waic$waic), 1))
 lines <- c(lines, tbl(fit_tab)); print(fit_tab)
 say("")
-say(sprintf("Difference, app eras minus run 11: %+.1f (SE %.1f). The era copy reproduces the production model: %s.", sum(dd), se, if (copy_ok) "yes" else "NO"))
+say(sprintf("Difference, app eras minus the article model: %+.1f (SE %.1f). The era copy reproduces the production model: %s.", sum(dd), se, if (copy_ok) "yes" else "NO"))
 say("")
 say("## Eras")
 say("Eras kept: ", paste(m1$meta$era_levels, collapse = ", "), if (length(m1$meta$era_merged)) paste0("; merged (fewer than ", m1$meta$era_min_presences, " presences): ", paste(m1$meta$era_merged, collapse = "; ")) else "; none merged", ".")
@@ -80,35 +80,35 @@ lines <- c(lines, "", tbl(cnt)); print(cnt)
 eff <- function(m, term, labels, model) { s <- m$fit$summary.random[[term]]; if (is.null(s)) return(NULL)
   data.table(model = model, term = term, level = labels[seq_len(nrow(s))], mean = s$mean, sd = s$sd, lo = s$`0.025quant`, hi = s$`0.975quant`) }
 E <- rbindlist(list(eff(m1, "era1", m1$meta$era_levels, "app eras"),
-                    eff(m0, "yr1", m0$meta$ylab, "run 11"), eff(m1, "yr1", m1$meta$ylab, "app eras")))
+                    eff(m0, "yr1", m0$meta$ylab, "article model"), eff(m1, "yr1", m1$meta$ylab, "app eras")))
 fx <- function(m, model) { s <- m$fit$summary.fixed; data.table(model = model, term = "fixed", level = rownames(s), mean = s$mean, sd = s$sd, lo = s$`0.025quant`, hi = s$`0.975quant`) }
-E <- rbind(E, fx(m0, "run 11"), fx(m1, "app eras"))
+E <- rbind(E, fx(m0, "article model"), fx(m1, "app eras"))
 sdh <- function(m, model) { h <- m$fit$summary.hyperpar; i <- grep("^Precision for", rownames(h))
   data.table(model = model, term = "sd", level = sub("Precision for ", "", rownames(h)[i]), mean = 1 / sqrt(h$mean[i]), sd = NA_real_, lo = 1 / sqrt(h$`0.975quant`[i]), hi = 1 / sqrt(h$`0.025quant`[i])) }
-E <- rbind(E, sdh(m0, "run 11"), sdh(m1, "app eras"))
+E <- rbind(E, sdh(m0, "article model"), sdh(m1, "app eras"))
 fwrite(E, file.path(OUT, "app_era_sensitivity_effects.csv"))
 say("")
 say("Era effects (logit; sum to zero weighted by rows): ", paste(E[model == "app eras" & term == "era1", sprintf("%s %+.2f (sd %.2f)", level, mean, sd)], collapse = ", "), ".")
 say("")
-say("## Where the difference in fit falls (sum of pointwise WAIC changes, eras minus run 11; rows)")
+say("## Where the difference in fit falls (sum of pointwise WAIC changes, eras minus the article model; rows)")
 dec <- dcast(d0[, .(v = sprintf("%+.1f (%d)", sum(dw), .N)), by = .(yr, era)], yr ~ factor(era, levels = levels(assign_app_era(Sys.Date()))), value.var = "v", fill = "")
 lines <- c(lines, tbl(dec)); print(dec)
 say("")
 say("## Year effects (logit; neither enters a prediction)")
-ye <- merge(E[model == "run 11" & term == "yr1", .(year = level, run11 = sprintf("%+.2f (%.2f)", mean, sd))],
+ye <- merge(E[model == "article model" & term == "yr1", .(year = level, article = sprintf("%+.2f (%.2f)", mean, sd))],
             E[model == "app eras" & term == "yr1", .(year = level, eras = sprintf("%+.2f (%.2f)", mean, sd))], by = "year")
 lines <- c(lines, tbl(ye)); print(ye)
 say("")
 sl <- E[term == "fixed" & level == "st_z"]; dg <- E[term == "fixed" & level == "dgr_z"]
-say(sprintf("Smart-trap signal slope: run 11 %.3f (%.3f), app eras %.3f (%.3f). Distance to private green: %.3f, %.3f.",
-            sl[model == "run 11", mean], sl[model == "run 11", sd], sl[model == "app eras", mean], sl[model == "app eras", sd], dg[model == "run 11", mean], dg[model == "app eras", mean]))
+say(sprintf("Smart-trap signal slope: article model %.3f (%.3f), app eras %.3f (%.3f). Distance to private green: %.3f, %.3f.",
+            sl[model == "article model", mean], sl[model == "article model", sd], sl[model == "app eras", mean], sl[model == "app eras", sd], dg[model == "article model", mean], dg[model == "app eras", mean]))
 say("")
-say("## Maps: hexagon predictions by year (eras and years out of both), app eras against run 11")
+say("## Maps: hexagon predictions by year (eras and years out of both), app eras against the article model")
 h <- merge(as.data.table(m0$citywide_pred)[, .(grid_ID, year, p0 = p)], as.data.table(m1$citywide_pred)[, .(grid_ID, year, p1 = p)], by = c("grid_ID", "year"))
 kept <- function(a, b, q) { A <- a >= quantile(a, q); B <- b >= quantile(b, q); sum(A & B) / sum(A) }   # share of the article's top set still in the top set
 mp <- h[, .(hexagons = .N, logit_r = round(cor(qlogis(p0), qlogis(p1)), 3), spearman = round(cor(p0, p1, method = "spearman"), 3),
             top10_kept_pct = round(100 * kept(p0, p1, 0.9)), top5_kept_pct = round(100 * kept(p0, p1, 0.95)), top2_kept_pct = round(100 * kept(p0, p1, 0.98)),
-            mean_p_run11 = round(mean(p0), 4), mean_p_eras = round(mean(p1), 4)), by = year][order(year)]
+            mean_p_article = round(mean(p0), 4), mean_p_eras = round(mean(p1), 4)), by = year][order(year)]
 fwrite(mp, file.path(OUT, "app_era_sensitivity_maps.csv")); lines <- c(lines, tbl(mp)); print(mp)
 fld <- cor(m0$fit$summary.random$node1$mean[seq_along(m0$meta$all_ids)], m1$fit$summary.random$node1$mean[seq_along(m1$meta$all_ids)])
 kx <- cor(m0$fit$summary.random$kidx$mean, m1$fit$summary.random$kidx$mean)

@@ -67,6 +67,7 @@ make_st_open_hourly <- function(sts_hourly, st_cadence, last_hour_utc = NULL, sm
 #' `location` chooses what is released about where the report was made: "exact" (lon/lat as used by the
 #' models), "cell" (the 0.025-degree sampling cell plus the 400 m hexagon and neighbourhood), or "both".
 #' @param mosquito_alert_data target `mosquito_alert_data`.
+#' @param location "cell" (the default), "exact" or "both", as above.
 make_ma_open_presences <- function(mosquito_alert_data, location = c("cell", "exact", "both")) {
   location <- match.arg(location)
   m <- data.table::as.data.table(mosquito_alert_data)[presence %in% TRUE]
@@ -103,7 +104,13 @@ frictionless_loading_section <- function(vars, note = NULL) {
 }
 
 #' Write tables as one Frictionless Data Package (datapackage.json, one CSV per table, README).
-#' @param tables named list of data.frames; @param schemas named list (same names) of field lists.
+#' @param tables Named list of data.frames, one per table.
+#' @param schemas Named list (same names) of field lists, the tables' schemas.
+#' @param dir Folder to write into (created if needed).
+#' @param name,title,description,version The package's metadata in datapackage.json.
+#' @param readme Lines of the README.md written beside it.
+#' @param licence The licence entry of datapackage.json (name and path).
+#' @param provenance The provenance entry of datapackage.json.
 write_frictionless_package <- function(tables, schemas, dir, name, title, description, version, readme,
                                        licence = list(name = "CC-BY-4.0", path = "https://creativecommons.org/licenses/by/4.0/"),
                                        provenance = list()) {

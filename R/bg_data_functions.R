@@ -350,6 +350,16 @@ make_bg_with_weather <- function(bg_raw,
 #' 100 and 200 m, and the hexagon of the Mosquito Alert model. Then add the
 #' winter pseudo-zero rows (flagged `pseudo = TRUE`).
 #' @param bg_weather Output of make_bg_with_weather().
+#' @param ua_2018,ua_2021 The 2018 and 2021 editions of the Urban Atlas (sf, the class in `code_2018`).
+#' @param bcn_map_pop Census sections (sf) with their population density and their district,
+#'   neighbourhood and section codes.
+#' @param private_green Private green spaces (sf).
+#' @param bcn_demog,bcn_gini,bcn_income Census-section tables, merged by `census_section`; NULL leaves
+#'   one out.
+#' @param sts_hourly Hourly smart-trap catches: the December and January days on which the smart traps
+#'   caught nothing give the dates of the pseudo-zero rows.
+#' @param car_grid The hexagon grid of the Mosquito Alert model (sf with `grid_ID`); NULL leaves the
+#'   hexagon out.
 #' @param landcover_cutoff_date Collections dated up to this day take their
 #'   land-cover class from the 2018 edition of the Urban Atlas, later ones from
 #'   the 2021 edition.

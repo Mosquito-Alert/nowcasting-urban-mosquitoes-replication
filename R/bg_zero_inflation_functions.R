@@ -25,7 +25,8 @@
 
 #' Mean of the daily citywide smart-trap signal over each deployment.
 #' The window is the one make_ma_bg_preds_sds() averages eta over: end - floor(effort) .. end, inclusive.
-#' @param end_date Collection (end) dates. @param effort Trapping effort in days.
+#' @param end_date Collection (end) dates.
+#' @param effort Trapping effort in days.
 #' @param daily data.frame(date, st_hr_total_pp) (or the pipeline's daily citywide prediction table).
 #' @return numeric vector; NA where no day of the window has a signal.
 bg_deployment_mean_signal <- function(end_date, effort, daily) {

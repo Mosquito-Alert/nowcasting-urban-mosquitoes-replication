@@ -13,16 +13,16 @@
 # notes/run7_bg_zero_share_reference.csv, which are part of the repository; and, for check 5, the Python
 # environment of the weather downloads (.venv) and the ERA5-Land files in data/era5_hourly/.
 # Checks 8, 16 and 18 read three files that the launcher of the authors' run wrote in the project root:
-# run11_tests_pre.log and run11_tests_post.log (the output of the tests before and after the run) and
-# run11_env.log (the environment at launch, from `env | grep -E 'TARGETS_|NOWCAST_|ERA5_' > run11_env.log`).
+# run_tests_pre.log and run_tests_post.log (the output of the tests before and after the run) and
+# run_env.log (the environment at launch, from `env | grep -E 'TARGETS_|NOWCAST_|ERA5_' > run_env.log`).
 # Without these files the three checks fail, which says nothing about the results.
 #
 # Run from the project root:
-#   RUN11_LAUNCH="<YYYY-mm-dd HH:MM:SS>" Rscript scripts/run11_checks.R
-# RUN11_LAUNCH is the date and time at which the run was launched, in the time zone Europe/Madrid (default
+#   NOWCAST_RUN_LAUNCH="<YYYY-mm-dd HH:MM:SS>" Rscript scripts/pipeline_run_checks.R
+# NOWCAST_RUN_LAUNCH is the date and time at which the run was launched, in the time zone Europe/Madrid (default
 # "2026-11-15 00:00:00"). Check 18 requires the three downloaded input files to be older than it.
 #
-# Writes notes/run11_checks.md and notes/run11_checks.csv, and prints each result.
+# Writes notes/pipeline_run_checks.md and notes/pipeline_run_checks.csv, and prints each result.
 #
 # The checks:
 #  1 cap on the count model's predictor (the clamp): no yearly-mean surface value above the cap, and the maxima
@@ -113,7 +113,7 @@ lt <- merge(let, hc[, .(grid_ID, static_rank_full, reliable, locally_elevated)],
 add("7 lettered cells", all(lt$reliable %in% TRUE), paste(sprintf("%s %s rank %s reliable %s", lt$letter, lt$grid_ID, lt$static_rank_full, lt$reliable), collapse = "; "))
 
 ## 8 tests: the summary line of each of the two logs
-tl <- c(pre = "run11_tests_pre.log", post = "run11_tests_post.log"); tr <- sapply(tl, function(f) if (file.exists(f)) { l <- grep("^\\[ FAIL", readLines(f), value = TRUE); if (length(l)) tail(l, 1) else "(no summary)" } else "(missing)")
+tl <- c(pre = "run_tests_pre.log", post = "run_tests_post.log"); tr <- sapply(tl, function(f) if (file.exists(f)) { l <- grep("^\\[ FAIL", readLines(f), value = TRUE); if (length(l)) tail(l, 1) else "(no summary)" } else "(missing)")
 add("8 tests", all(grepl("FAIL 0", tr)), paste(names(tr), tr, collapse = "; "))
 
 ## 9 the smart-trap fit keeps every usable trap-hour: completeness is judged on the columns the formula uses
@@ -178,11 +178,11 @@ add("15 zeitgeber last day", ok15, sprintf("NA zt24_mid %d; devices keeping ever
     if (is.null(pre)) " (pre-zt24 target not found: counted from the zt24 data only)" else "", paste(sprintf("%s %d/%d", zl$trap_ID, zl$rows_zt24, zl$rows_pre), collapse = ", ")))
 
 ## 16 citywide series at >= 250 draws: with fewer, Monte Carlo error shows in the quoted peaks (about 1 female per trap-day at 10 draws)
-env_log <- if (file.exists("run11_env.log")) readLines("run11_env.log") else character()
+env_log <- if (file.exists("run_env.log")) readLines("run_env.log") else character()
 ov <- grep("^TARGETS_PRED_NDRAWS_CITYWIDE=", env_log, value = TRUE); ov_val <- if (length(ov)) suppressWarnings(as.integer(sub(".*=", "", ov[1]))) else NA_integer_
 def <- suppressWarnings(as.integer(sub('.*unset = "([0-9]+)".*', "\\1", grep("TARGETS_PRED_NDRAWS_CITYWIDE", readLines("_targets.R"), value = TRUE)[1])))
 ok16 <- isTRUE(def >= 250) && (is.na(ov_val) || ov_val >= 250)
-add("16 citywide draws", ok16, sprintf("_targets.R default %s; launcher override %s (run11_env.log %s)", def, if (is.na(ov_val)) "none" else ov_val, if (length(env_log)) "read" else "MISSING: write `env | grep -E 'TARGETS_|NOWCAST_|ERA5_' > run11_env.log` at launch"))
+add("16 citywide draws", ok16, sprintf("_targets.R default %s; launcher override %s (run_env.log %s)", def, if (is.na(ov_val)) "none" else ov_val, if (length(env_log)) "read" else "MISSING: write `env | grep -E 'TARGETS_|NOWCAST_|ERA5_' > run_env.log` at launch"))
 
 ## 17 BG weather coverage includes 2018: the coverage table has to count more BG trap-days with weather than 9,737,
 ##    their number without the 2018 collections. Weather taken from the smart-trap days would leave 2018 out, a
@@ -192,11 +192,11 @@ n_bg_w <- cc[source == "BG" & variable %in% c("meanTM14_lag7d", "temp_2m_c", "me
 add("17 BG weather coverage", is.finite(n_bg_w) && n_bg_w > 9737, sprintf("BG weather trap-days in the coverage table %s (9,737 without 2018; must exceed it)", n_bg_w))
 
 ## 18 frozen inputs: the three downloaded files are older than the launch, and NOWCAST_FREEZE_INPUTS was set at
-##    launch (as run11_env.log records)
-launch <- as.POSIXct(Sys.getenv("RUN11_LAUNCH", "2026-11-15 00:00:00"), tz = "Europe/Madrid")
+##    launch (as run_env.log records)
+launch <- as.POSIXct(Sys.getenv("NOWCAST_RUN_LAUNCH", "2026-11-15 00:00:00"), tz = "Europe/Madrid")
 ff <- c(trs_daily_file = tar_read(trs_daily_file), smart_trap_events_file = tar_read(smart_trap_events_file), malert_reports_zenodo_file = tar_read(malert_reports_zenodo_file))
 mt <- file.mtime(ff); frz <- any(grepl("^NOWCAST_FREEZE_INPUTS=.+", env_log))
-add("18 frozen inputs", all(file.exists(ff)) && all(mt < launch) && frz, sprintf("files written %s (launch %s); NOWCAST_FREEZE_INPUTS in run11_env.log: %s", paste(sprintf("%s %s", names(ff), format(mt, "%Y-%m-%d %H:%M")), collapse = "; "), format(launch, "%Y-%m-%d %H:%M"), frz))
+add("18 frozen inputs", all(file.exists(ff)) && all(mt < launch) && frz, sprintf("files written %s (launch %s); NOWCAST_FREEZE_INPUTS in run_env.log: %s", paste(sprintf("%s %s", names(ff), format(mt, "%Y-%m-%d %H:%M")), collapse = "; "), format(launch, "%Y-%m-%d %H:%M"), frz))
 
 
 ## 19 smart-trap model: device and device-by-year intercepts, no citywide year level
@@ -245,7 +245,7 @@ lv23 <- cw[format(date, "%m-%d") >= "06-01" & format(date, "%m-%d") <= "10-31" &
 add("23 between-season level", lv23[, max(m) / min(m)] <= 2, sprintf("citywide expected catch, June-October mean by year %s; max over min %.2f (<= 2 required; seasons differ by their weather and the neighbourhood-by-year term only)",
     paste(sprintf("%d:%.2f", lv23$year, lv23$m), collapse = " "), lv23[, max(m) / min(m)]))
 
-out <- rbindlist(res); fwrite(out, "notes/run11_checks.csv")
+out <- rbindlist(res); fwrite(out, "notes/pipeline_run_checks.csv")
 md <- c("# Pre-registered checks of the run behind the article (criteria fixed before the run)", "", sprintf("Store at %s; generated %s.", system("git log --oneline -1 | cut -c1-70", intern = TRUE), format(Sys.time(), "%Y-%m-%d %H:%M")), "",
         "| check | result | detail |", "|---|---|---|", sprintf("| %s | **%s** | %s |", out$check, out$result, gsub("\\|", "/", out$detail)))
-writeLines(md, "notes/run11_checks.md"); cat("\nwrote notes/run11_checks.md:", sum(out$result == "PASS"), "PASS,", sum(out$result == "FAIL"), "FAIL\n")
+writeLines(md, "notes/pipeline_run_checks.md"); cat("\nwrote notes/pipeline_run_checks.md:", sum(out$result == "PASS"), "PASS,", sum(out$result == "FAIL"), "FAIL\n")

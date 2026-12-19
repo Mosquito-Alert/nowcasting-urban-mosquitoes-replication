@@ -67,34 +67,34 @@ Some rows name a figure that the code makes and the article does not show: the a
 
 | Topic | Made by | Output |
 |---|---|---|
-| Counts of observations, model coefficients and variance components, peaks of the series, prediction caps, and most other numbers of Results and Methods | `scripts/run11_article_numbers.R 11` | printed, and several `notes/run11_*.csv` files |
-| Fit of the BG trap model to zero catches, calibration by year, the prediction cap | `scripts/run11_zero_check.R` | `notes/run11_zero_check.md` |
+| Counts of observations, model coefficients and variance components, peaks of the series, prediction caps, and most other numbers of Results and Methods | `scripts/article_numbers.R 11` | printed, and `notes/st_trap_year_intercepts.csv` |
+| Fit of the BG trap model to zero catches, calibration by year, the prediction cap | `scripts/bg_zero_check.R` | `notes/bg_zero_check.md` |
 | Season dates and their sensitivity to the threshold | targets `seasonal_boundary_citywide` and `seasonal_boundary_citywide_notes` | `notes/seasonal_boundary_citywide.md` |
 | Year levels of the two retrospective series | targets `BG_MODEL_YEAR_EFFECTS` and `bg_year_levels`; `scripts/hindsight_series_numbers.R` | `notes/hindsight_series_numbers.md` |
 | The year terms of the three models side by side | `scripts/season_size_hindsight.R` | `notes/season_size_hindsight.md` and `.csv` |
 | Season onset and end in the smart traps' own catches | `scripts/season_onset_raw_traps.R` | `notes/season_onset_raw_traps.md` |
 | Leave-future-out skill of the Mosquito Alert and BG trap models | targets `ma_inla_lfo_cv` and `bg_lfo_cv_skill`, with their figures `ma_inla_lfo_cv_fig` and `bg_lfo_cv_skill_fig` | the targets; `ma_inla_lfo_cv.png`, `bg_lfo_cv_skill_by_lead.png` |
-| The alternative with an intercept for each cell and year | target `grid_ri_boxplots`; `scripts/item77_quick_run11.R` | `grid_ri_boxplots.png`; `notes/item77_quick_run11.md` |
+| The alternative with an intercept for each cell and year | target `grid_ri_boxplots`; `scripts/model_detail_numbers.R` | `grid_ri_boxplots.png`; `notes/model_detail_numbers.md` |
 | The agency's zones of every year over the estimates of the year before | target `risk_zone_comparison_all_years` | `risk_zone_comparison_all_years.png` |
 | Forecast errors in magnitude and timing | targets `forecast_errors` and `forecast_errors_notes` | `notes/forecast_errors.md` and four `.csv` files |
 | Sources of the forecast errors: the weather forecast, the refit models and the BG trap model; the season in progress over the days observed | `scripts/run_forecast_error_arms.R`, then `scripts/forecast_error_sources.R` | `notes/forecast_error_sources.md` and two `.csv` files |
 | Seasonal weather forecasts beside the weather that occurred (hot days, humidity, July 2026) | `scripts/weather_forecast_vs_observed.R` | `notes/weather_forecast_vs_observed.md` and `.csv` |
 | Comparison with the agency's risk zones | target `aspb_zone_overlap`; `scripts/refresh_zone_notes.R`; `scripts/aspb_zone_context.R` | `notes/aspb_zone_overlap*.csv`, `notes/aspb_zone_cell_association.csv`, `notes/aspb_zone_landcover_by_band.csv` |
 | The high-risk cells and their context | `scripts/refresh_zone_notes.R` | `notes/hex_context.csv`, `notes/high_polys_qualitative.md` |
-| Cells above the mean of the municipal cells | `scripts/gate_municipal_mean_run11.R` | `notes/gate_municipal_mean_run11.csv` |
+| Cells above the mean of the municipal cells | `scripts/cells_above_municipal_mean.R` | `notes/cells_above_municipal_mean.csv` |
 | Stability of the top cells when reports are collapsed by participant | target `ma_dedup_riskzone_table` | `notes/riskzone_dedup_stability.csv` |
 | Robustness to app releases | `scripts/app_era_sensitivity.R` | `notes/app_era_sensitivity.md` |
-| Hurdle forms of the count model, and the split of the predictor into its temporal and spatial parts | `scripts/bg_offseason_run11_extras.R`, which runs `scripts/bg_offseason_candidates.R` | `notes/run11_hurdle_check/`, `notes/run11_split_check/` |
-| Trapping-effort curve without the longest deployments | `scripts/bg_effort_tail_refit_run11.R` | `notes/bg_effort_tail_refit_run11.csv` |
-| Where the prediction cap binds | `scripts/clamp_top1pct_junoct_run11.R`, `scripts/item77_quick_run11.R` | `notes/clamp_top1pct_junoct_run11.md`, `notes/item77_quick_run11.md` |
-| Ranks of the three neighbourhoods without the cap | `scripts/barri_reordering_unclamped_run11.R` | `notes/barri_reordering_unclamped_run11.md` |
-| Temperature response of the smart-trap model | `scripts/item77_quick_run11.R` | `notes/item77_quick_run11.md` |
+| Hurdle forms of the count model, and the split of the predictor into its temporal and spatial parts | `scripts/bg_hurdle_and_split_models.R`, which runs `scripts/bg_offseason_candidates.R` | `notes/bg_hurdle_check/`, `notes/bg_split_check/` |
+| Trapping-effort curve without the longest deployments | `scripts/bg_effort_tail_refit.R` | `notes/bg_effort_tail_refit.csv` |
+| Where the prediction cap binds | `scripts/clamp_share_top_hexagons.R`, `scripts/model_detail_numbers.R` | `notes/clamp_share_top_hexagons.md`, `notes/model_detail_numbers.md` |
+| Ranks of the three neighbourhoods without the cap | `scripts/barri_ranks_without_cap.R` | `notes/barri_ranks_without_cap.md` |
+| Temperature response of the smart-trap model | `scripts/model_detail_numbers.R` | `notes/model_detail_numbers.md` |
 
 Three of these scripts still compare their results with an earlier run of the authors (run 10). Those comparisons are left over from the authors' own checking. They are no part of the article's results, and a reader can ignore them.
 
-- `scripts/run11_article_numbers.R` ends with two such sections. They need the earlier run's store, which is not public: each prints an error and the script carries on. Everything before them is what the article uses.
-- `scripts/item77_quick_run11.R` prints the earlier run's values beside the new ones only when that run's store is in a folder `_targets_run10`. Without it, it prints the new ones, and three rows labelled "run 10" that hold fixed values from the authors' notes.
-- `scripts/gate_municipal_mean_run11.R` prints the earlier run's values beside the new ones; they are in `notes/gate_municipal_mean_run10.csv`, which is part of this repository.
+- `scripts/article_numbers.R` ends with two such sections. They need the earlier run's store, which is not public: each prints an error and the script carries on. Everything before them is what the article uses.
+- `scripts/model_detail_numbers.R` prints the earlier run's values beside the new ones only when that run's store is in a folder `_targets_run10`. Without it, it prints the new ones, and three rows labelled "run 10" that hold fixed values from the authors' notes.
+- `scripts/cells_above_municipal_mean.R` prints the earlier run's values beside the new ones; they are in `notes/gate_municipal_mean_run10.csv`, which is part of this repository.
 
 One more thing to know:
 

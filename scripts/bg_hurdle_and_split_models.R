@@ -11,14 +11,14 @@
 # CmdStan). It builds no target.
 #
 # Run from the project root, with the mode as the one argument:
-#   Rscript scripts/bg_offseason_run11_extras.R split    # models T and Z2 (and P0)        -> notes/run11_split_check/
-#   Rscript scripts/bg_offseason_run11_extras.R hurdle   # models H1 to H4 and Z2 (and P0) -> notes/run11_hurdle_check/
+#   Rscript scripts/bg_hurdle_and_split_models.R split    # models T and Z2 (and P0)        -> notes/bg_split_check/
+#   Rscript scripts/bg_hurdle_and_split_models.R hurdle   # models H1 to H4 and Z2 (and P0) -> notes/bg_hurdle_check/
 #
 # Writes, in the directory of the mode, the two files of scripts/bg_offseason_candidates.R and a third whose
 # name ends in _extras.md. The fits and their leave-one-out objects are saved in the project root as
 # bg_offseason_<mode>_fits.rds.
 mode <- commandArgs(TRUE)[1]; stopifnot(mode %in% c("split", "hurdle"))
-OUTD <- if (mode == "split") "notes/run11_split_check" else "notes/run11_hurdle_check"
+OUTD <- if (mode == "split") "notes/bg_split_check" else "notes/bg_hurdle_check"
 dir.create(OUTD, showWarnings = FALSE, recursive = TRUE)
 Sys.setenv(BG_OFFSEASON_ONLY = if (mode == "split") "T,Z2" else "H1,H2,H3,H4,Z2", BG_OFFSEASON_ITER = "4000", BG_OFFSEASON_OUT = OUTD)
 source("scripts/bg_offseason_candidates.R")
@@ -29,7 +29,7 @@ saveRDS(list(fits = fits, loos = loos), sprintf("bg_offseason_%s_fits.rds", mode
 ref <- "Z2"
 pw <- function(a, b) { p <- pair(a, b); sprintf("%s minus %s: %+.1f (SE %.1f; %.1f SE)", a, b, p[["diff"]], p[["se"]], p[["diff"]] / p[["se"]]) }
 L <- c(sprintf("# Off-season forms of the BG trap model, further checks (%s): what %s/%s.md does not give", mode, OUTD, STEM), "",
-       sprintf("Generated %s by `scripts/bg_offseason_run11_extras.R %s` at %s; store `%s`; iter %d; %d collections.", format(Sys.time(), "%F %T"), mode,
+       sprintf("Generated %s by `scripts/bg_hurdle_and_split_models.R %s` at %s; store `%s`; iter %d; %d collections.", format(Sys.time(), "%F %T"), mode,
                system("git log --oneline -1 | cut -c1-60", intern = TRUE), tar_config_get("store"), ITER, nrow(d)), "",
        "## ELPD differences (pairwise, from the pointwise LOO values; Z2 is the zero-inflated plug-in form)", "",
        paste0("- ", c(vapply(setdiff(names(fits), c(ref, "P0")), pw, character(1), b = ref), pw(ref, "P0"))), "",

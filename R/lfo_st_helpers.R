@@ -22,6 +22,7 @@
 #' @param year_term As make_st_model_inla(): "trap_year" (default; a device-by-year
 #'   nuisance intercept, no citywide year level, nothing year-specific in predictions), "rw1"
 #'   (an alternative specification: a citywide random walk over years) or "none".
+#' @inheritParams make_st_model_inla
 .st_fit_lfo <- function(st_hourly_model_data, era5_hourly = NULL, n_temp = 30L, n_zt = 24L,
                         min_test_pulse = 2, cadence = NULL, merge_renames = FALSE,
                         forecast_years = NULL, year_term = c("trap_year", "rw1", "none")) {

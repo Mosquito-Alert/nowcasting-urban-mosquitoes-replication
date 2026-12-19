@@ -1,6 +1,6 @@
 # Running the pipeline
 
-This page describes how the authors ran the pipeline for the article, and how to repeat that run. It assumes that the inputs are in place (see [data-inputs.md](data-inputs.md)). The pipeline reads the raw input files listed there, not the four public data packages: those hold the observations the models use, for anyone who wants to examine or re-model them, but some inputs are not public, so the pipeline cannot be run from public data alone. File names such as `scripts/run11_checks.R` call the authors' run "run 11".
+This page describes how the authors ran the pipeline for the article, and how to repeat that run. It assumes that the inputs are in place (see [data-inputs.md](data-inputs.md)). The pipeline reads the raw input files listed there, not the four public data packages: those hold the observations the models use, for anyone who wants to examine or re-model them, but some inputs are not public, so the pipeline cannot be run from public data alone. Some scripts' printed output calls the authors' run "run 11".
 
 ## Time and hardware
 
@@ -55,7 +55,7 @@ This builds the smart-trap model, the Mosquito Alert model and the BG trap model
 
 From an empty store the first `tar_make()` reports six errors, in the targets `bcn_weather_daily_filename` and `bcn_weather_*_filename`: they declare the weather tables `data/bcn_weather_daily.Rds` and `data/bcn_weather_lags_*.Rds` as files that must exist, and other targets write those files later in the same build. Run the same `tar_make()` again: it rebuilds those twelve targets in seconds, rewrites the same bytes and rebuilds nothing else. The same happens after the weather record is extended.
 
-Then check the BG trap model's convergence: R-hat at most 1.02 and bulk effective sample size at least 400 on its main terms, and no divergent transitions. `summary(targets::tar_read(BG_MODEL_MAIN))` shows all three. (Check 10 of `scripts/run11_checks.R` applies the same rule, but that script runs its checks in order and needs the whole run.)
+Then check the BG trap model's convergence: R-hat at most 1.02 and bulk effective sample size at least 400 on its main terms, and no divergent transitions. `summary(targets::tar_read(BG_MODEL_MAIN))` shows all three. (Check 10 of `scripts/pipeline_run_checks.R` applies the same rule, but that script runs its checks in order and needs the whole run.)
 
 **2. The predictions**, in three groups:
 
@@ -114,7 +114,7 @@ If step 4 ran first, `targets::tar_make()` will already have built the compariso
 **6. The tables and numbers.** Run the scripts listed in [article-map.md](article-map.md), for example:
 
 ```sh
-Rscript scripts/run11_article_numbers.R 11
+Rscript scripts/article_numbers.R 11
 Rscript scripts/refresh_zone_notes.R
 Rscript scripts/aspb_zone_context.R
 Rscript scripts/landcover_table.R
@@ -125,7 +125,7 @@ Rscript scripts/run_superhires_sants.R
 
 ```sh
 Rscript tests/testthat.R
-RUN11_LAUNCH="<date and time the run started, YYYY-mm-dd HH:MM:SS>" Rscript scripts/run11_checks.R
+NOWCAST_RUN_LAUNCH="<date and time the run started, YYYY-mm-dd HH:MM:SS>" Rscript scripts/pipeline_run_checks.R
 ```
 
 The checks were fixed by the authors before their run. Checks 8, 12, 16 and 18 read the logs of the authors' own launcher; elsewhere they fail for lack of those logs, which says nothing about the results.
