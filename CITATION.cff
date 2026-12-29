@@ -29,7 +29,9 @@ keywords:
 preferred-citation:
   type: article
   title: "Nowcasting, Hindcasting, and Forecasting Urban Vector Mosquitoes for Public Health Decision-Making"
-  status: submitted
+  status: preprint
+  journal: bioRxiv
+  doi: 10.64898/2026.12.19.775505
   year: 2026
   authors:
     - family-names: Palmer
@@ -40,7 +42,7 @@ preferred-citation:
     - family-names: Sanpera-Calbet
       given-names: Isis
     - family-names: Montalvo
-      given-names: Tomas
+      given-names: Tomás
     - family-names: Encarnação
       given-names: João
     - family-names: Michaelakis

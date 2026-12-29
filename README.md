@@ -2,7 +2,7 @@
 
 This repository holds the code for the article
 
-> Palmer, J.R.B., Eritja, R., Sanpera-Calbet, I., Montalvo, T., Encarnação, J., Michaelakis, A., Molina, I. and Bartumeus, F. *Nowcasting, Hindcasting, and Forecasting Urban Vector Mosquitoes for Public Health Decision-Making.* Submitted, 2026.
+> Palmer, J.R.B., Eritja, R., Sanpera-Calbet, I., Montalvo, T., Encarnação, J., Michaelakis, A., Molina, I. and Bartumeus, F. *Nowcasting, Hindcasting, and Forecasting Urban Vector Mosquitoes for Public Health Decision-Making.* Preprint, bioRxiv, 2026. https://doi.org/10.64898/2026.12.19.775505
 
 The article estimates the activity and abundance of the Asian tiger mosquito (*Aedes albopictus*) across Barcelona, day by day and on a 20 m lattice, from three sources of surveillance data: Internet-connected smart traps, citizen-science reports sent through [Mosquito Alert](https://www.mosquitoalert.com), and conventional BG-Sentinel adult traps. Three Bayesian models are fitted in a chain, each feeding the next:
 
